@@ -25,6 +25,7 @@ env:
 
 permissions:
   contents: read
+  pull-requests: read # only to ask whether the PR is still open (last step)
 
 jobs:
   deployed:
@@ -81,12 +82,18 @@ jobs:
 
       - name: Wait for Pantheon build and deployment to complete
         id: wait
+        # Not failing the job here: merging a PR deletes its pr-N environment, which makes this step report a failed
+        # build. The last step decides whether that failure counts.
+        continue-on-error: true
         uses: jazzsequence/pantheon-wait-for-build@v2
         with:
           pantheon-access-token: ${{ secrets.PANTHEON_MACHINE_TOKEN }}
           site-name: ${{ env.PANTHEON_SITE_NAME }}
 
       - name: Verify Pantheon site is accessible
+        id: verify
+        if: steps.wait.outcome == 'success'
+        continue-on-error: true
         env:
           BOT_BYPASS_TOKEN: ${{ steps.bypass.outputs.token }}
         run: |
@@ -121,4 +128,22 @@ jobs:
           done
 
           echo "::error::${URL} was not accessible after $ATTEMPTS attempts over about 5 minutes. Last result: ${LAST}."
+          exit 1
+
+      # A PR merged or closed before its pr-N environment finished building loses that environment, so the steps
+      # above fail for a reason that says nothing about the code (a failed build, or five minutes of 404s). Fail the
+      # job only when the PR is still open; pushes to main, which are never "closed", always fail as before.
+      - name: Fail unless the pull request was merged or closed
+        if: always() && (steps.wait.outcome == 'failure' || steps.verify.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            STATE=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}" --jq .state)
+            if [ "$STATE" != "open" ]; then
+              echo "::notice::PR #${{ github.event.pull_request.number }} is $STATE, so its ${{ steps.env.outputs.env_name }} environment was removed while this check ran. Nothing to report."
+              exit 0
+            fi
+          fi
+          echo "::error::The deployed-site check failed: see the failing step above."
           exit 1
