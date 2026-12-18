@@ -1,5 +1,5 @@
 ---
-title: "The Hallways Change"
+title: "The Same Building"
 album: severed
 track: 12
 ---
