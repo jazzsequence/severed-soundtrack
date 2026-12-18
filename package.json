@@ -31,7 +31,7 @@
     "@pantheon-systems/p1-media": "^0.7.0",
     "@pantheon-systems/p1-next-sdk": "^0.31.0",
     "@pantheon-systems/pds-toolkit-react": "2.0.0-beta.27",
-    "@pantheon-systems/puck-css": "^0.25.0",
+    "@pantheon-systems/puck-css": "^0.31.0",
     "@puckeditor/core": "^0.24.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.16",
