@@ -7,11 +7,9 @@ import { features, when } from "./helpers/config";
 const routes = [
   "/",
   "/albums",
-  "/albums/debut",
-  "/albums/first-ep",
-  "/albums/unreleased",
+  "/albums/severed",
   "/listen",
-  ...when("lyrics", "/lyrics", "/lyrics/first-song", "/lyrics/second-song"),
+  ...when("lyrics", "/lyrics", "/lyrics/orientation", "/lyrics/the-hallways-change"),
   ...when(
     "tour",
     "/tour",
