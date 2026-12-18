@@ -54,6 +54,10 @@ export function parseLyric(slug: string, raw: string): Lyric {
   };
 }
 
+/** A song as plain text: each section's label on its own line, then its lines, a blank line between sections. Glosses are not part of `lines`, so they are not in it. */
+export const lyricText = (lyric: Pick<Lyric, "sections">): string =>
+  lyric.sections.map((s) => [s.label, ...s.lines].filter(Boolean).join("\n")).join("\n\n");
+
 const slugs = async () => (await fs.readdir(DIR)).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
 
 export async function getLyrics(): Promise<Lyric[]> {
