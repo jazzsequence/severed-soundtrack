@@ -7,6 +7,26 @@
     "cover": "/images/severed-cover.jpg",
     "blurb": "A rock opera, still being written, sung by whoever was in the room.",
     "featured": true,
+    "gallery": [
+      {
+        "src": "/images/severed-cover-axiom.jpg",
+        "alt": "Alternate cover: a man in a work shirt stands at the end of a green office corridor, looking out at a quiet suburban street at dusk.",
+        "width": 1254,
+        "height": 1254
+      },
+      {
+        "src": "/images/severed-original-soundtrack.jpg",
+        "alt": "A metal headband trailing copper wires rests on a worn leather case under a single fluorescent tube.",
+        "width": 1672,
+        "height": 941
+      },
+      {
+        "src": "/images/severed-elevator-poster.jpg",
+        "alt": "Poster: in an elevator doorway, a man's face is split between a smiling office worker and a wild-eyed double lit in blue.",
+        "width": 1024,
+        "height": 1536
+      }
+    ],
     "tracks": [
       {
         "number": 1,

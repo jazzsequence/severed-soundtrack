@@ -29,6 +29,27 @@
         "albumSlug": "severed",
         "heading": "Track list"
       }
+    },
+    {
+      "type": "ImageGalleryBlock",
+      "props": {
+        "id": "ImageGalleryBlock-14",
+        "columns": "2",
+        "items": [
+          {
+            "imageUrl": "/images/severed-cover-axiom.jpg",
+            "alt": "Alternate cover: a man in a work shirt stands at the end of a green office corridor, looking out at a quiet suburban street at dusk."
+          },
+          {
+            "imageUrl": "/images/severed-original-soundtrack.jpg",
+            "alt": "A metal headband trailing copper wires rests on a worn leather case under a single fluorescent tube."
+          },
+          {
+            "imageUrl": "/images/severed-elevator-poster.jpg",
+            "alt": "Poster: in an elevator doorway, a man's face is split between a smiling office worker and a wild-eyed double lit in blue."
+          }
+        ]
+      }
     }
   ],
   "zones": {}
