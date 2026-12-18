@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { sizedFrame } from "../story-frame";
 import { Hero } from "./Hero";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -26,15 +27,7 @@ export const HeroFrame: StoryObj = {
  * Each story embeds the plain hero story in an iframe of the stated size, because the toolbar viewport only
  * applies in the Storybook manager and the page's media queries need a real viewport of that width.
  */
-const heroAt = (width: number, height: number): StoryObj => ({
-  parameters: { layout: "padded" },
-  render: () => (
-    <div style={{ overflow: "auto" }}>
-      <p style={{ margin: "0 0 8px", font: "12px monospace", color: "var(--color-metal-lo)" }}>{width} x {height}</p>
-      <iframe title={`Hero at ${width} x ${height}`} src="iframe.html?id=layout-header-hero-footer--hero-frame&viewMode=story" width={width} height={height} style={{ border: 0, outline: "1px solid #2a2840", display: "block" }} />
-    </div>
-  ),
-});
+const heroAt = (width: number, height: number) => sizedFrame("Hero", "layout-header-hero-footer--hero-frame", width, height);
 /** The default: how the hero looks on a wide monitor. */
 export const HeroSection: StoryObj = heroAt(1920, 1080);
 export const HeroPhone: StoryObj = heroAt(390, 844);
