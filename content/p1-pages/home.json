@@ -11,7 +11,7 @@
       "type": "HeroBlock",
       "props": {
         "id": "HeroBlock-1",
-        "imageUrl": "/images/placeholder-wide.png",
+        "imageUrl": "/images/severed-hero.jpg",
         "kicker": "New album",
         "title": "Severed",
         "blurb": "The latest release.",
