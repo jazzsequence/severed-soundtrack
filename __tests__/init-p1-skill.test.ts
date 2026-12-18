@@ -81,10 +81,26 @@ describe("the /init-p1-pages skill", () => {
 
   it("only documents what the CLI has", () => {
     expect(cli).toContain('case "p1-pages"');
-    for (const flag of ["--bio", "--json"]) {
+    for (const flag of ["--bio", "--image", "--image-alt", "--json"]) {
       expect(skill, flag).toContain(flag);
       expect(cli, flag).toContain(flag.slice(2));
     }
-    expect(skill).toContain("| `p1-pages [--bio <file>] [--json]` |");
+    expect(skill).toContain("| `p1-pages [--bio <file>] [--image <public path> [--image-alt <text>]] [--json]` |");
+  });
+
+  it("asks for the About photo and what it shows alongside the biography, and never invents either", () => {
+    const step1 = section("## Step 1", "## Step 2");
+    expect(step1).toContain("Never invent a biography");
+    expect(step1).toContain("`--image /images/<name>.jpg`");
+    expect(step1).toContain("`--image-alt \"<text>\"`");
+    expect(step1).toContain("`public/`");
+    expect(step1).toContain("deployed");
+    expect(step1).toContain("do not write one yourself");
+    expect(section("## Step 2", "## Step 3")).toContain("--image <public path> --image-alt");
+  });
+
+  it("builds the pages the same way for the list the person approves and for the ones it creates", () => {
+    const step5 = section("## Step 5", "## Step 6");
+    expect(step5).toContain("--bio docs/bio.md --image <public path> --image-alt \"<description>\" --json");
   });
 });
