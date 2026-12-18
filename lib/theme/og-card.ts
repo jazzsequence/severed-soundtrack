@@ -1,6 +1,6 @@
 /**
- * Options for the social card that scripts/make-brand-assets.mjs draws: an optional hero photo behind the band name, and where in
- * the photo to keep when it is cropped to the card's shape.
+ * Options for the social card that scripts/make-brand-assets.mjs draws: an optional hero photo behind the band name, where in
+ * the photo to keep when it is cropped to the card's shape, and whether to leave the name off when the photo already carries it.
  *
  * Dependency-free and erasable-syntax-only (no enums, no parameter properties): the script imports this file directly through
  * Node's type stripping, as it does lib/theme/fonts.ts.
@@ -10,6 +10,8 @@ export type CardOptions = {
   hero?: string;
   /** The point of the photo to keep in frame, as percentages from the top left (50, 50 is the centre). */
   focus: { x: number; y: number };
+  /** Draw no name, accent bar or dark fade: the photo is the whole card. For art that has the name lettered into it, where a second copy would land on top of it. */
+  hideName?: boolean;
 };
 
 const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
@@ -19,13 +21,17 @@ export function heroMime(file: string): string | undefined {
   return MIME[file.slice(file.lastIndexOf(".") + 1).toLowerCase()];
 }
 
-const USAGE = "usage: node scripts/make-brand-assets.mjs [--hero <image>] [--focus <x%>,<y%>]";
+const USAGE = "usage: node scripts/make-brand-assets.mjs [--hero <image> [--focus <x%>,<y%>] [--no-name]]";
 
 export function parseCardArgs(argv: string[]): CardOptions {
   const options: CardOptions = { focus: { x: 50, y: 50 } };
   let sawFocus = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
+    if (flag === "--no-name") {
+      options.hideName = true;
+      continue;
+    }
     if (flag !== "--hero" && flag !== "--focus") throw new Error(`Unknown argument "${flag}". ${USAGE}`);
     const value = argv[++i];
     if (value === undefined || value.startsWith("--")) throw new Error(`${flag} needs a value. ${USAGE}`);
@@ -40,5 +46,6 @@ export function parseCardArgs(argv: string[]): CardOptions {
     }
   }
   if (sawFocus && !options.hero) throw new Error("--focus only means something with --hero.");
+  if (options.hideName && !options.hero) throw new Error("--no-name only means something with --hero.");
   return options;
 }

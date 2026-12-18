@@ -1,12 +1,13 @@
 /**
  * Regenerates icons and the social card in the band's own type.
  *
- *   node scripts/make-brand-assets.mjs [--hero <image>] [--focus <x%>,<y%>]
+ *   node scripts/make-brand-assets.mjs [--hero <image> [--focus <x%>,<y%>] [--no-name]]
  *
  * With --hero the card is that photo, cropped to the card's shape, with the name set over a darkening of the surface colour at the foot
  * of it; --focus (default 50,50) is the point of the photo to keep in frame when the crop cuts it, as percentages from the top left.
- * Use the same photo as the home page's hero (public/images/...). Without --hero the card is the name on the surface gradient. The photo
- * is the band's own, so nothing here checks it: look at public/og-default.jpg before committing it.
+ * --no-name draws only the photo: for art that has the name lettered into it (the hero here does), a second copy would sit on the
+ * lettering, and the fade would dim it. Use the same photo as the home page's hero (public/images/...). Without --hero the card is the
+ * name on the surface gradient. The photo is the band's own, so nothing here checks it: look at public/og-default.jpg before committing it.
  *
  * app/   icon.png, icon.svg, apple-icon.png, favicon.ico   (Next file conventions)
  * public/icons/   icon-192.png, icon-512.png, icon-maskable-512.png   (referenced by app/manifest.ts)
@@ -100,17 +101,19 @@ const iconSvg = ({ round, scale, size }) =>
   `<path d="${glyphPath(scale)}" fill="${METAL_HI}"/>` +
   `<rect y="445" width="512" height="67" fill="${ACCENT}"/></g></svg>`;
 
+// The name, the bar and the fade under them are drawn unless --no-name says the photo already carries the name.
+const named = !(heroUrl && card.hideName);
 const fontFace = `@font-face { font-family: U; src: url(data:font/woff2;base64,${fontFile("woff2").toString("base64")}); font-weight: ${weight}; }`;
 const cardHtml = (titleSize) => `<!doctype html><meta charset="utf-8"><style>
   ${fontFace}
   html, body { margin: 0; }
   .card { width: 1200px; height: 630px; position: relative; overflow: hidden; background: linear-gradient(135deg, ${INK} 0%, ${SURFACE} 45%, ${RAISED} 100%); }
 ${heroUrl ? `  .card .photo { position: absolute; inset: 0; background: url(${heroUrl}) ${card.focus.x}% ${card.focus.y}% / cover no-repeat; }
-  /* Enough of the surface colour under the name that it reads on any photo, fading out before the face of a portrait. */
+` : ""}${named ? `  /* Enough of the surface colour under the name that it reads on any photo, fading out before the face of a portrait. */
   .card .scrim { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, ${INK} 92%, transparent) 0%, color-mix(in srgb, ${INK} 75%, transparent) 28%, transparent 62%); }
-` : ""}  .card h1 { position: absolute; left: 72px; right: 72px; bottom: 64px; margin: 0; font: ${weight} ${titleSize}px/1 U; letter-spacing: ${TRACKING}; ${face.uppercase ? "text-transform: uppercase; " : ""}color: ${METAL_HI}; }
+  .card h1 { position: absolute; left: 72px; right: 72px; bottom: 64px; margin: 0; font: ${weight} ${titleSize}px/1 U; letter-spacing: ${TRACKING}; ${face.uppercase ? "text-transform: uppercase; " : ""}color: ${METAL_HI}; }
   .card .bar { position: absolute; left: 72px; bottom: 40px; width: 150px; height: 8px; background: ${ACCENT}; }
-</style><div class="card">${heroUrl ? '<div class="photo"></div><div class="scrim"></div>' : ""}<h1>${esc(NAME)}</h1><div class="bar"></div></div>`;
+` : ""}</style><div class="card">${heroUrl ? '<div class="photo"></div>' : ""}${named ? `${heroUrl ? '<div class="scrim"></div>' : ""}<h1>${esc(NAME)}</h1><div class="bar"></div>` : ""}</div>`;
 
 const browser = await chromium.launch();
 const open = async (html, w, h) => {
@@ -131,10 +134,13 @@ const icon = (size, opts = { round: true, scale: 0.64 }) =>
   shoot(`<!doctype html><meta charset="utf-8"><style>html, body { margin: 0; background: transparent; } svg { display: block; }</style>${iconSvg({ ...opts, size })}`, size, size, "svg");
 
 // The card's title is as large as fits on one line (at most 168px); a name too long even at 56px wraps upward from its baseline.
-const measure = await open(cardHtml(100).replace("<h1>", '<h1 style="white-space: nowrap; right: auto;">'), 1200, 630);
-const width = await measure.locator("h1").evaluate((el) => el.getBoundingClientRect().width);
-await measure.close();
-const TITLE_SIZE = Math.max(56, Math.min(168, Math.floor((1056 / width) * 100)));
+let TITLE_SIZE = 0;
+if (named) {
+  const measure = await open(cardHtml(100).replace("<h1>", '<h1 style="white-space: nowrap; right: auto;">'), 1200, 630);
+  const width = await measure.locator("h1").evaluate((el) => el.getBoundingClientRect().width);
+  await measure.close();
+  TITLE_SIZE = Math.max(56, Math.min(168, Math.floor((1056 / width) * 100)));
+}
 
 mkdirSync("public/icons", { recursive: true });
 writeFileSync("app/icon.png", await icon(512));
