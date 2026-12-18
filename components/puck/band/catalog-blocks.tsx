@@ -40,7 +40,7 @@ function AlbumGrid({ headingLevel, includeUnreleased }: { headingLevel?: "h2" | 
             title={a.title}
             year={a.year}
             cover={a.cover}
-            trackCount={a.tracks.length}
+            trackCount={0} // no track count on public pages: the tracklist grows (AlbumCard shows one when > 0)
             featured={a.featured}
             headingLevel={headingLevel === "h3" ? "h3" : "h2"}
             href={albumHref(a)}
@@ -93,7 +93,8 @@ function AlbumHeader({ albumSlug, kicker, meta, actions }: { albumSlug?: string;
           <p className="max-w-xl text-lg text-muted">{album.blurb}</p>
           <p className="text-sm text-dim">
             {meta ||
-              `${released ? `${album.year} · ` : ""}${album.tracks.length > 0 ? `${album.tracks.length} songs` : "No recordings yet"}`}
+              // Never a song count: the tracklist grows until the campaign ends.
+              [released ? album.year : "", album.tracks.length > 0 ? "" : "No recordings yet"].filter(Boolean).join(" · ")}
           </p>
           {buttons.length > 0 && (
             <div className="flex flex-wrap gap-3">

@@ -23,7 +23,7 @@ function AlbumsFallback() {
             title={a.title}
             year={a.year}
             cover={a.cover}
-            trackCount={a.tracks.length}
+            trackCount={0} // no track count on public pages: the tracklist grows (AlbumCard shows one when > 0)
             featured={a.featured}
             headingLevel="h2"
             href={`/albums/${a.slug}`}

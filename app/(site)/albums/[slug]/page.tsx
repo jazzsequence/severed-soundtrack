@@ -43,8 +43,8 @@ async function AlbumFallback({ params }: Props) {
           </h1>
           <p className="max-w-xl text-lg text-muted">{album.blurb}</p>
           <p className="text-sm text-dim">
-            {released ? `${album.year} · ` : ""}
-            {album.tracks.length > 0 ? `${album.tracks.length} songs` : "No recordings yet"}
+            {/* Never a song count: the tracklist grows until the campaign ends. */}
+            {[released ? album.year : "", album.tracks.length > 0 ? "" : "No recordings yet"].filter(Boolean).join(" · ")}
           </p>
           <ButtonLink href="/albums" variant="outline">All albums</ButtonLink>
         </div>
