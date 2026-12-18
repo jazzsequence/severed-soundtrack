@@ -65,7 +65,7 @@ test("the open lightbox has no accessibility violations", async ({ page }) => {
 
 test("images across the site open in a lightbox", async ({ page }) => {
   for (const [route, count] of [
-    ["/albums/severed", 4], // the cover and three gallery images
+    ["/albums/severed", 5], // the cover and four gallery images
     ["/listen", 1],
     ["/bio", 1],
     ...when("merch", ["/merch", merchCount] as const),

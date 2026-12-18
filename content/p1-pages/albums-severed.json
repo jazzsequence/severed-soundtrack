@@ -23,14 +23,6 @@
       }
     },
     {
-      "type": "TrackListBlock",
-      "props": {
-        "id": "TrackListBlock-13",
-        "albumSlug": "severed",
-        "heading": "Track list"
-      }
-    },
-    {
       "type": "ImageGalleryBlock",
       "props": {
         "id": "ImageGalleryBlock-14",
@@ -47,8 +39,20 @@
           {
             "imageUrl": "/images/severed-elevator-poster.jpg",
             "alt": "Poster: in an elevator doorway, a man's face is split between a smiling office worker and a wild-eyed double lit in blue."
+          },
+          {
+            "imageUrl": "/images/severed-street-poster.jpg",
+            "alt": "Poster: a man in a shirt and tie holds coiled wire in the middle of a quiet suburban street, under a ceiling of office fluorescent lights."
           }
         ]
+      }
+    },
+    {
+      "type": "TrackListBlock",
+      "props": {
+        "id": "TrackListBlock-13",
+        "albumSlug": "severed",
+        "heading": "Track list"
       }
     }
   ],

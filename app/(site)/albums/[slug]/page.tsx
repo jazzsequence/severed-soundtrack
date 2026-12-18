@@ -49,6 +49,14 @@ async function AlbumFallback({ params }: Props) {
           <ButtonLink href="/albums" variant="outline">All albums</ButtonLink>
         </div>
       </div>
+      {/* Above the track list: the list is long and would push the art out of reach. */}
+      {album.gallery && album.gallery.length > 0 ? (
+        <section className="grid gap-6 sm:grid-cols-2">
+          {album.gallery.map((g) => (
+            <LightboxImage key={g.src} src={g.src} alt={g.alt} width={g.width} height={g.height} loading="lazy" className="w-full rounded-card border border-line" />
+          ))}
+        </section>
+      ) : null}
       <section className="space-y-4">
         <h2 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em]">Track list</h2>
         {album.tracks.length > 0 ? (
@@ -59,13 +67,6 @@ async function AlbumFallback({ params }: Props) {
         </p>
         )}
       </section>
-      {album.gallery && album.gallery.length > 0 ? (
-        <section className="grid gap-6 sm:grid-cols-2">
-          {album.gallery.map((g) => (
-            <LightboxImage key={g.src} src={g.src} alt={g.alt} width={g.width} height={g.height} loading="lazy" className="w-full rounded-card border border-line" />
-          ))}
-        </section>
-      ) : null}
     </Page>
   );
 }
