@@ -83,7 +83,7 @@ jobs:
         id: wait
         uses: jazzsequence/pantheon-wait-for-build@v2
         with:
-          pantheon-machine-token: ${{ secrets.PANTHEON_MACHINE_TOKEN }}
+          pantheon-access-token: ${{ secrets.PANTHEON_MACHINE_TOKEN }}
           site-name: ${{ env.PANTHEON_SITE_NAME }}
 
       - name: Verify Pantheon site is accessible
