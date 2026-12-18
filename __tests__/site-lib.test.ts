@@ -53,6 +53,12 @@ describe("catalog", () => {
     expect(albums.filter((a) => a.featured)).toHaveLength(1);
     expect(albums.find((a) => a.slug === "unreleased")?.year).toBeUndefined();
   });
+
+  it("gives a voice, when a track has one, as a non-blank string", () => {
+    for (const t of albums.flatMap((a) => a.tracks)) {
+      if (t.voice !== undefined) expect(t.voice.trim()).not.toBe("");
+    }
+  });
 });
 
 describe("audio bucket listing", () => {

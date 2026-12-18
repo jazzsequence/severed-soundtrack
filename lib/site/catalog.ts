@@ -3,7 +3,13 @@ import { features } from "../band/config";
 import { listAudioKeys } from "./audio";
 import { getLyricSlugs } from "./lyrics";
 
-export type Track = { number: number; slug: string; title: string };
+export type Track = {
+  number: number;
+  slug: string;
+  title: string;
+  /** Who sings it, as a character, narrator or ensemble. A soundtrack has a different voice on each track, so this is per track, not per release. */
+  voice?: string;
+};
 export type GalleryImage = { src: string; alt: string; width: number; height: number };
 export type Album = {
   slug: string;
