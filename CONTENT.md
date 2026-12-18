@@ -48,7 +48,7 @@ Everything below is a file. Edit, commit, and open a PR.
 | Tour dates (fallback) | `data/tour.json` | One object per show: `id` (used in the ticket URL), `date` (YYYY-MM-DD), `city`, `venue`, `address`, optional `capacity`, `doors`, `price`, `status` (`on-sale` or `sold-out`), `lat`, `lon`. Sorted by date automatically. |
 | Albums and track lists | `data/albums.json` | Each track needs `number`, `slug` and `title`. An album with no `year` is treated as unreleased and is labelled that way. An album with an empty `tracks` list shows a "nothing here yet" message. |
 | Audio | Cloudflare R2 bucket | Upload `<album-slug>/<NN>-<track-slug>.m4a`. The site lists the bucket every 5 minutes, so a new file appears without a deploy. A track with no file shows "Audio unavailable". |
-| Lyrics | `content/lyrics/<slug>.md` | Frontmatter: `title`, and optionally `album` (an album slug) and `track`. Each `### Label` line starts a section. A song with no `album` is listed under "More songs". |
+| Lyrics | `content/lyrics/<slug>.md` | Frontmatter: `title`, and optionally `album` (an album slug) and `track`. Each `### Label` line starts a section. A line in another language can carry a gloss after it, `(いたい) {itai | it hurts}` (romaji, then English); the line shown stays clean and the gloss is the component's to place beside it. A song with no `album` is listed under "More songs". |
 | Press article | `content/press/article.md` | Plain Markdown. |
 | Merch (fallback) | `data/merch.json` | `name`, `price`, `image`. |
 | Bio (fallback) | `app/(site)/bio/page.tsx` | Used only when the P1 page is unavailable. |

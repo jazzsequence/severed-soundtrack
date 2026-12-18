@@ -18,6 +18,23 @@ describe("lyrics", () => {
     expect(l.sections).toHaveLength(2);
   });
 
+  it("takes a {romaji | English} gloss off the line and keeps it beside it", () => {
+    const l = parseLyric("x", "### Chorus\nTake the number\n(いたい) {itai | it hurts}\nStay up\n");
+    expect(l.sections[0].lines).toEqual(["Take the number", "(いたい)", "Stay up"]);
+    expect(l.sections[0].notes).toEqual([undefined, { romaji: "itai", english: "it hurts" }, undefined]);
+  });
+
+  it("has no notes at all on a section with no gloss", () => {
+    const l = parseLyric("x", "### Verse 1\nplain\nlines {not a gloss}\n");
+    expect(l.sections[0]).toEqual({ label: "Verse 1", lines: ["plain", "lines {not a gloss}"] });
+  });
+
+  it("keeps the notes in step with the lines when blank lines are trimmed", () => {
+    const l = parseLyric("x", "### A\n(まあだだよ) {maa da da yo | not yet!}\n\n\n");
+    expect(l.sections[0].lines).toEqual(["(まあだだよ)"]);
+    expect(l.sections[0].notes).toEqual([{ romaji: "maa da da yo", english: "not yet!" }]);
+  });
+
   it("rejects unsafe slugs", async () => {
     expect(await getLyric("../package")).toBeUndefined();
     expect(await getLyric("does-not-exist")).toBeUndefined();

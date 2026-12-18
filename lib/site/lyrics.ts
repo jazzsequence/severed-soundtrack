@@ -3,7 +3,10 @@ import path from "node:path";
 
 const DIR = path.join(process.cwd(), "content", "lyrics");
 
-export type LyricSection = { label: string; lines: string[] };
+/** A gloss for a line in another language: how it is read, and what it means. */
+export type LineNote = { romaji: string; english: string };
+/** `notes[i]` belongs to `lines[i]`; present only when the section has at least one note. */
+export type LyricSection = { label: string; lines: string[]; notes?: (LineNote | undefined)[] };
 export type Lyric = { slug: string; title: string; album?: string; track?: number; sections: LyricSection[] };
 
 export function parseLyric(slug: string, raw: string): Lyric {
@@ -25,10 +28,22 @@ export function parseLyric(slug: string, raw: string): Lyric {
         open = { label: "", lines: [] };
         sections.push(open);
       }
-      open.lines.push(line.trimEnd());
+      // A gloss is written after the line as `{romaji | English}`; the line itself stays clean, so structured data and
+      // anything that reads `lines` never sees it.
+      const gloss = line.match(/^(.*?)\s*\{([^{}|]*)\|([^{}]*)\}\s*$/);
+      const notes = (open.notes ??= []);
+      while (notes.length < open.lines.length) notes.push(undefined);
+      open.lines.push(gloss ? gloss[1].trimEnd() : line.trimEnd());
+      notes.push(gloss ? { romaji: gloss[2].trim(), english: gloss[3].trim() } : undefined);
     }
   }
-  for (const s of sections) while (s.lines.at(-1) === "") s.lines.pop();
+  for (const s of sections) {
+    while (s.lines.at(-1) === "") {
+      s.lines.pop();
+      s.notes?.pop();
+    }
+    if (!s.notes?.some(Boolean)) delete s.notes;
+  }
   return {
     slug,
     title: meta.title ?? slug,
