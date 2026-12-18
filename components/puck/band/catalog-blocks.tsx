@@ -2,11 +2,13 @@ import { AlbumCard } from "../../../design-system/components/AlbumCard";
 import { ButtonLink } from "../../../design-system/components/Button";
 import { AppLink } from "../../../design-system/components/AppLink";
 import { LightboxImage } from "../../../design-system/components/LightboxImage";
+import { LyricsList } from "../../../design-system/components/LyricsList";
 import { SectionHeading } from "../../../design-system/components/SectionHeading";
 import { TourDateRow } from "../../../design-system/components/TourDateRow";
 import albumsData from "../../../data/albums.json";
 import { useSiteData } from "../../site/site-data";
 import { TrackList } from "../../site/track-list";
+import { lyricsGroups } from "../../../lib/site/lyrics-index";
 import { dateParts, showId } from "../../../lib/site/tour";
 import { toActions } from "./content-blocks";
 
@@ -223,32 +225,9 @@ export const tourPreviewBlock = {
 function LyricsIndex() {
   const data = useSiteData();
   if (!data) return <Loading what="lyrics" />;
-  const sorted = [...data.lyrics].sort((a, b) => a.title.localeCompare(b.title));
-  const groups = [
-    ...data.albums.map((a) => ({
-      key: a.slug,
-      title: a.title,
-      items: sorted.filter((l) => l.album === a.slug).sort((x, y) => (x.track ?? 0) - (y.track ?? 0)),
-    })),
-    { key: "other", title: "More songs", items: sorted.filter((l) => !data.albums.some((a) => a.slug === l.album)) },
-  ].filter((g) => g.items.length);
   return (
     <div className="mx-auto w-full max-w-3xl space-y-10 px-6 py-6">
-      {groups.map((g) => (
-        <section key={g.key} className="space-y-3">
-          <h2 className="font-display text-xs uppercase tracking-[0.25em] text-accent-2">{g.title}</h2>
-          <ul className="divide-y divide-line border-y border-line">
-            {g.items.map((l) => (
-              <li key={l.slug}>
-                <AppLink href={`/lyrics/${l.slug}`} className="flex items-baseline justify-between gap-4 py-3 hover:text-accent">
-                  <span className="text-lg">{l.title}</span>
-                  {l.track && <span className="text-sm tabular-nums text-dim">{String(l.track).padStart(2, "0")}</span>}
-                </AppLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <LyricsList groups={lyricsGroups(data.lyrics, data.albums)} />
     </div>
   );
 }

@@ -37,6 +37,8 @@ export function audioUrl(albumSlug: string, t: Track): string {
 export const getAlbum = (slug: string) => albums.find((a) => a.slug === slug);
 export const getFeaturedAlbum = () => albums.find((a) => a.featured) ?? albums[0];
 export const albumTitle = (slug?: string) => albums.find((a) => a.slug === slug)?.title;
+/** Who sings the song with this slug. The tracklist and the lyrics files share slugs, so a lyric page finds its voice here. */
+export const trackVoice = (slug: string) => albums.flatMap((a) => a.tracks).find((t) => t.slug === slug)?.voice;
 
 export type CatalogTrack = Track & {
   album: string;
