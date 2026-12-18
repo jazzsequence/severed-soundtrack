@@ -31,8 +31,9 @@ export function parseLyric(slug: string, raw: string): Lyric {
       // A gloss is written after the line as `{romaji | English}`; the line itself stays clean, so structured data and
       // anything that reads `lines` never sees it.
       const gloss = line.match(/^(.*?)\s*\{([^{}|]*)\|([^{}]*)\}\s*$/);
+      // `notes` is created when the section gets its first line and every line pushes exactly one entry, so the two
+      // arrays are the same length here without any padding.
       const notes = (open.notes ??= []);
-      while (notes.length < open.lines.length) notes.push(undefined);
       open.lines.push(gloss ? gloss[1].trimEnd() : line.trimEnd());
       notes.push(gloss ? { romaji: gloss[2].trim(), english: gloss[3].trim() } : undefined);
     }

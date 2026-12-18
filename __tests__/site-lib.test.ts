@@ -35,6 +35,54 @@ describe("lyrics", () => {
     expect(l.sections[0].notes).toEqual([{ romaji: "maa da da yo", english: "not yet!" }]);
   });
 
+  it("keeps notes the same length as lines wherever the glosses fall", () => {
+    // A gloss on the first, a middle and the last line, a blank line between lines, and sections with one gloss at each
+    // end or none: whenever `notes` is present it lines up with `lines` one for one.
+    const l = parseLyric(
+      "x",
+      [
+        "### Glossed",
+        "first {a | one}",
+        "plain",
+        "middle {b | two}",
+        "",
+        "last {c | three}",
+        "",
+        "### First only",
+        "first {a | one}",
+        "plain",
+        "plain",
+        "",
+        "### Last only",
+        "plain",
+        "plain",
+        "last {c | three}",
+        "",
+        "### None",
+        "plain",
+        "",
+        "plain",
+        "",
+      ].join("\n"),
+    );
+    const [glossed, firstOnly, lastOnly, none] = l.sections;
+    expect(glossed.lines).toEqual(["first", "plain", "middle", "", "last"]);
+    expect(glossed.notes).toEqual([
+      { romaji: "a", english: "one" },
+      undefined,
+      { romaji: "b", english: "two" },
+      undefined,
+      { romaji: "c", english: "three" },
+    ]);
+    expect(firstOnly.lines).toEqual(["first", "plain", "plain"]);
+    expect(firstOnly.notes).toEqual([{ romaji: "a", english: "one" }, undefined, undefined]);
+    expect(lastOnly.lines).toEqual(["plain", "plain", "last"]);
+    expect(lastOnly.notes).toEqual([undefined, undefined, { romaji: "c", english: "three" }]);
+    expect(none.lines).toEqual(["plain", "", "plain"]);
+    expect(none).not.toHaveProperty("notes");
+    for (const s of l.sections) if (s.notes) expect(s.notes).toHaveLength(s.lines.length);
+  });
+
   it("rejects unsafe slugs", async () => {
     expect(await getLyric("../package")).toBeUndefined();
     expect(await getLyric("does-not-exist")).toBeUndefined();
