@@ -76,12 +76,12 @@ export function addLink(
 ): boolean {
   if (editor.state.selection.empty) return false;
   const current = (editor.getAttributes("link") as { href?: string }).href ?? "";
-  const answer = ask("Link address (a page like /bio, or https://…)", current);
+  const answer = ask("Link address (a page like /about, or https://…)", current);
   if (answer === null) return false;
   if (answer.trim() === "") return removeLink(editor);
   const href = safeHref(answer);
   if (!href) {
-    tell("That address can't be used. Use a page like /bio, an https:// address or a mailto: address.");
+    tell("That address can't be used. Use a page like /about, an https:// address or a mailto: address.");
     return false;
   }
   return editor.chain().focus().extendMarkRange("link").setLink({ href }).run();

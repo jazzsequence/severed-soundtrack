@@ -130,7 +130,7 @@ describe("features switch sections off", () => {
     const urls = (await sitemap()).map((e) => new URL(e.url).pathname);
     for (const off of ["/tour", "/merch", "/lyrics", "/press", "/press/kit"]) expect(urls).not.toContain(off);
     expect(urls.some((u) => u.startsWith("/tickets/") || u.startsWith("/lyrics/"))).toBe(false);
-    expect(urls).toEqual(expect.arrayContaining(["/", "/listen", "/albums", "/bio", "/privacy"]));
+    expect(urls).toEqual(expect.arrayContaining(["/", "/listen", "/albums", "/about", "/privacy"]));
 
     const llms = await (await import("../app/llms.txt/route")).GET().text();
     expect(llms).not.toMatch(/\/tour|\/lyrics|\/press/);

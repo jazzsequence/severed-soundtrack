@@ -4,7 +4,7 @@ import { band, features, when } from "./helpers/config";
 
 /** Pages that render in a normal session; /ticket needs query parameters. */
 const pages = [
-  "/", "/albums", "/albums/severed", "/listen", "/bio", "/privacy",
+  "/", "/albums", "/albums/severed", "/listen", "/about", "/privacy",
   ...when("lyrics", "/lyrics", "/lyrics/orientation"),
   ...when("tour", "/tour", "/tickets/sample-city-2027-03-12", "/ticket?show=sample-city-2027-03-12&name=Test&qty=1&order=PRS-TEST01"),
   ...when("press", "/press"),

@@ -67,7 +67,7 @@ test("images across the site open in a lightbox", async ({ page }) => {
   for (const [route, count] of [
     ["/albums/severed", 5], // the cover and four gallery images
     ["/listen", 1],
-    ["/bio", 1],
+    ["/about", 1],
     ...when("merch", ["/merch", merchCount] as const),
   ] as const) {
     await page.goto(route);

@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(features.lyrics ? ["/lyrics"] : []),
     ...(features.press ? ["/press"] : []),
     ...(features.pressKit ? ["/press/kit"] : []),
-    "/bio",
+    "/about",
     ...(features.merch ? ["/merch"] : []),
     "/privacy",
     ...albums.map((a) => `/albums/${a.slug}`),
