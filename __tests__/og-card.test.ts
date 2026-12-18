@@ -13,6 +13,12 @@ describe("parseCardArgs", () => {
     expect(parseCardArgs(["--focus", "0, 100", "--hero", "a.webp"]).focus).toEqual({ x: 0, y: 100 });
   });
 
+  it("leaves the name off the card only when asked, in either order of the flags", () => {
+    expect(parseCardArgs(["--hero", "a.jpg", "--no-name"])).toEqual({ hero: "a.jpg", focus: { x: 50, y: 50 }, hideName: true });
+    expect(parseCardArgs(["--no-name", "--focus", "50,0", "--hero", "a.jpg"])).toEqual({ hero: "a.jpg", focus: { x: 50, y: 0 }, hideName: true });
+    expect(parseCardArgs(["--hero", "a.jpg"]).hideName).toBeUndefined();
+  });
+
   it("says what is wrong instead of drawing a card from a bad argument", () => {
     expect(() => parseCardArgs(["--heroo", "a.jpg"])).toThrow(/Unknown argument "--heroo"/);
     expect(() => parseCardArgs(["--hero"])).toThrow(/--hero needs a value/);
@@ -22,6 +28,7 @@ describe("parseCardArgs", () => {
       expect(() => parseCardArgs(["--hero", "a.jpg", "--focus", bad]), bad).toThrow(/two percentages from 0 to 100/);
     }
     expect(() => parseCardArgs(["--focus", "50,50"])).toThrow(/only means something with --hero/);
+    expect(() => parseCardArgs(["--no-name"])).toThrow(/--no-name only means something with --hero/);
   });
 });
 

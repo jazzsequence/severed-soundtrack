@@ -37,8 +37,8 @@ const byPath = (pages: ReturnType<typeof buildP1Pages>) => Object.fromEntries(pa
 describe("buildP1Pages", () => {
   it("makes a page for every route, one per album, with P1's document paths", () => {
     const pages = buildP1Pages(input());
-    expect(pages.map((p) => p.path)).toEqual(["/", "/albums", "/albums/ash", "/albums/embers", "/listen", "/lyrics", "/tour", "/merch", "/bio", "/press", "/privacy"]);
-    expect(pages.map((p) => p.documentPath)).toEqual(["/", "albums", "albums/ash", "albums/embers", "listen", "lyrics", "tour", "merch", "bio", "press", "privacy"]);
+    expect(pages.map((p) => p.path)).toEqual(["/", "/albums", "/albums/ash", "/albums/embers", "/listen", "/lyrics", "/tour", "/merch", "/about", "/press", "/privacy"]);
+    expect(pages.map((p) => p.documentPath)).toEqual(["/", "albums", "albums/ash", "albums/embers", "listen", "lyrics", "tour", "merch", "about", "press", "privacy"]);
   });
 
   it("leaves out the sections that are switched off, and the tour button with them", () => {
@@ -46,8 +46,8 @@ describe("buildP1Pages", () => {
     for (const gone of ["/tour", "/merch", "/lyrics", "/press"]) expect(pages, gone).not.toHaveProperty([gone]);
     expect(pages["/"].components.map((c) => c.type)).not.toContain("TourPreviewBlock");
     expect((pages["/"].components[0].props.actions as { href: string }[]).map((a) => a.href)).toEqual(["/listen"]);
-    expect(pages["/bio"].components[0].props).not.toHaveProperty("ctaHref");
-    for (const kept of ["/", "/albums", "/albums/ash", "/listen", "/bio", "/privacy"]) expect(pages, kept).toHaveProperty([kept]);
+    expect(pages["/about"].components[0].props).not.toHaveProperty("ctaHref");
+    for (const kept of ["/", "/albums", "/albums/ash", "/listen", "/about", "/privacy"]) expect(pages, kept).toHaveProperty([kept]);
   });
 
   it("names the featured album in the home hero, as the code version does", () => {
@@ -75,11 +75,11 @@ describe("buildP1Pages", () => {
     expect(pages["/merch"].components[1].props.items).toEqual([{ name: "Tee", price: "$25", imageUrl: "/images/tee.png" }]);
   });
 
-  it("builds the bio from the text it is given, and says when it only has the description", () => {
-    const withBio = byPath(buildP1Pages(input({ bio: "Two people, one van." })))["/bio"];
+  it("builds the About page from the text it is given, and says when it only has the description", () => {
+    const withBio = byPath(buildP1Pages(input({ bio: "Two people, one van." })))["/about"];
     expect(withBio.components[0].props).toMatchObject({ body: "Two people, one van.", title: "Cinder & Vale", titleLevel: "h1" });
     expect(withBio.notes).toEqual([]);
-    const without = byPath(buildP1Pages(input()))["/bio"];
+    const without = byPath(buildP1Pages(input()))["/about"];
     expect(without.components[0].props.body).toBe("A duo.");
     expect(without.notes[0]).toMatch(/only the band description/);
   });
@@ -118,7 +118,7 @@ describe("describeP1Pages", () => {
     expect(text).toContain("P1 site site-1: 11 pages to create");
     expect(text).toMatch(/^ {2}albums\/embers\s+Embers {2}\[AlbumHeader, ImageGallery, TrackList\]$/m);
     expect(text).toMatch(/^ {2}\/ {24}Cinder & Vale {2}\[Hero, TourPreview, AlbumGrid\]$/m);
-    expect(text).toContain("Still yours to supply:\n- /bio: The bio page carries only the band description");
+    expect(text).toContain("Still yours to supply:\n- /about: The About page carries only the band description");
     expect(describeP1Pages("site-1", buildP1Pages(input({ bio: "Text." })))).not.toContain("Still yours to supply");
   });
 });

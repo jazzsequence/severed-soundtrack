@@ -19,7 +19,7 @@ const routes = [
     "/ticket", // missing-details variant
   ),
   ...when("press", "/press"),
-  "/bio",
+  "/about",
   ...when("merch", "/merch"),
   "/privacy",
   // Unknown URLs go through the P1 catch-all, which needs real P1 credentials; CI has none.

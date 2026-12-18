@@ -16,7 +16,7 @@ Sign in at `/p1` and edit these pages in the visual editor. Changes go live when
 | `/lyrics` | The intro. The list comes from the lyrics files | Page heading, Lyrics index |
 | `/press`, `/privacy` | The text, written right on the page (rich text: select text for the toolbar, which has Add link, Remove link and Clear formatting; typing `[words](https://…)` also makes a link). Pages made as Markdown keep rendering until text goes in the Article's Text field | Article |
 | `/press/kit` | The press kit: one-liner, bios, quick facts, the band, photos and the download link. It exists only in P1; turning `features.pressKit` off removes its sitemap and `llms.txt` entries and its footer link, not the page | Page heading, Image gallery (Columns 1 for the wide lead photo, 3 for the grid; Vertical alignment sets where shorter pictures sit in a row), Article |
-| `/bio` | Bio text and photo | Image and text |
+| `/about` | About text and photo (`/bio` redirects here) | Image and text |
 | `/merch` | Merch items, prices and images | Page heading, Merch grid |
 
 **Catalog blocks** (Album grid, Album header, Track list, Album with tracks, Lyrics index, Tour preview) show data that lives
@@ -51,7 +51,7 @@ Everything below is a file. Edit, commit, and open a PR.
 | Lyrics | `content/lyrics/<slug>.md` | Frontmatter: `title`, and optionally `album` (an album slug) and `track`. Each `### Label` line starts a section. A line in another language can carry a gloss after it, `(いたい) {itai | it hurts}` (romaji, then English); the line shown stays clean and the gloss is the component's to place beside it. A song with no `album` is listed under "More songs". |
 | Press article | `content/press/article.md` | Plain Markdown. |
 | Merch (fallback) | `data/merch.json` | `name`, `price`, `image`. |
-| Bio (fallback) | `app/(site)/bio/page.tsx` | Used only when the P1 page is unavailable. |
+| About (fallback) | `app/(site)/about/page.tsx` | Used only when the P1 page is unavailable. |
 | Images | `public/images/` | Reference as `/images/<file>`. |
 
 ## Adding a song
@@ -70,7 +70,8 @@ Icons and the 1200x630 social card (`public/og-default.jpg`) are generated from 
 To put the band's hero photo behind the name on the card, as most bands' links should show, add the photo under `public/images/` (the one the home page hero uses) and run
 `node scripts/make-brand-assets.mjs --hero public/images/<hero-file>`. The photo is cropped to the card's shape; if that cuts the subject, say which part to keep with
 `--focus <x%>,<y%>` (percentages from the top left, default `50,50`; `--focus 50,25` keeps the upper middle). Look at `public/og-default.jpg` before committing it: the name sits over a dark fade
-at the foot of the photo, so keep the subject out of the bottom third. Run it with the same `--hero` every time: without it (and when `/init-band` re-themes the site) the card goes back to the plain one.
+at the foot of the photo, so keep the subject out of the bottom third. If the photo already has the name lettered into it, add `--no-name`: the card is then the photo alone, with no second copy
+of the name, accent bar or dark fade on top of the lettering. Run it with the same `--hero` (and `--focus`, `--no-name`) every time: without them (and when `/init-band` re-themes the site) the card goes back to the plain one.
 
 ## Standards and discovery
 

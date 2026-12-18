@@ -123,8 +123,8 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
   }
 
   add(
-    "/bio",
-    "Bio",
+    "/about",
+    "About",
     band.description,
     [
       {
@@ -141,7 +141,7 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
         },
       },
     ],
-    input.bio ? [] : ["The bio page carries only the band description: write the biography and rebuild it, or edit it in P1."],
+    input.bio ? [] : ["The About page carries only the band description: write the biography and rebuild it, or edit it in P1."],
   );
 
   if (features.press) {
