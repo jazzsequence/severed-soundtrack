@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import { expect, test } from "@playwright/test";
 
@@ -26,6 +26,20 @@ test.describe("voices", () => {
     const first = severed.tracks[0];
     await expect(page.getByRole("listitem").filter({ has: page.getByText(first.title, { exact: true }) })).toContainText(first.voice!);
   });
+
+  // The page, and the P1 version of it the test-only route renders from content/p1-pages/lyrics.json.
+  for (const route of ["/lyrics", "/e2e-fixtures/lyrics"]) {
+    test(`the lyrics index (${route}) under each song's title`, async ({ page }) => {
+      test.skip(!features.lyrics, "the lyrics section is off");
+      await page.goto(route);
+      for (const t of severed.tracks.filter((track) => track.voice && existsSync(`content/lyrics/${track.slug}.md`))) {
+        await expect(page.locator(`main a[href="/lyrics/${t.slug}"]`), t.slug).toContainText(t.voice!);
+      }
+      // The voice comes after the title, so the row still opens with the song.
+      const cold = severed.tracks.find((t) => t.slug === "cold-boot")!;
+      await expect(page.locator('main a[href="/lyrics/cold-boot"]')).toContainText(new RegExp(`${escape(cold.title)}\\s*${escape(cold.voice!)}`));
+    });
+  }
 
   // Where the voice sits on a lyric page is the design system's to change, so this only asks that the song's page names it.
   // These two voices are not words that appear in their song's lyrics, so a pass means the voice was rendered.

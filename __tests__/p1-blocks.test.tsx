@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { SiteDataProvider } from "../components/site/site-data";
 import albums from "../data/albums.json";
-import { getCatalog } from "../lib/site/catalog";
+import { getCatalog, trackVoice } from "../lib/site/catalog";
 import { getLyrics } from "../lib/site/lyrics";
 import { toLyricSummary, type SiteData } from "../lib/site/site-data";
 import { shows } from "../lib/site/tour";
@@ -105,6 +105,9 @@ describe("blocks", () => {
     expect(list).toContain("Cold Boot");
     expect(html("AlbumHeaderBlock", { albumSlug: "severed", kicker: "" })).toContain(">Severed<");
     expect(html("LyricsIndexBlock", {})).toContain("/lyrics/orientation");
+    // Each song's voice sits after its own title in the lyrics index.
+    const index = html("LyricsIndexBlock", {});
+    expect(index.indexOf(`>${trackVoice("cold-boot")}<`)).toBeGreaterThan(index.indexOf(">Cold Boot<"));
     expect(html("AlbumGridBlock", { headingLevel: "h2", includeUnreleased: "no" })).not.toContain("Unreleased");
     expect(html("TourPreviewBlock", { count: 2, heading: "Tour", kicker: "", linkLabel: "", linkHref: "" }).match(/Get tickets|Sold out/g)?.length).toBe(2);
   });
