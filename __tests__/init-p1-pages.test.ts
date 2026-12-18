@@ -60,9 +60,9 @@ describe("buildP1Pages", () => {
     const pages = byPath(buildP1Pages(input()));
     expect(pages["/albums/ash"].components.map((c) => c.type)).toEqual(["AlbumHeaderBlock", "TrackListBlock"]);
     const embers = pages["/albums/embers"].components;
-    expect(embers.map((c) => c.type)).toEqual(["AlbumHeaderBlock", "TrackListBlock", "ImageGalleryBlock"]);
+    expect(embers.map((c) => c.type)).toEqual(["AlbumHeaderBlock", "ImageGalleryBlock", "TrackListBlock"]);
     expect(embers[0].props).toMatchObject({ albumSlug: "embers" });
-    expect(embers[2].props).toEqual({ columns: "2", items: [{ imageUrl: "/images/back.png", alt: "Back cover" }, { imageUrl: "/images/inner.png", alt: "Inner" }] });
+    expect(embers[1].props).toEqual({ columns: "2", items: [{ imageUrl: "/images/back.png", alt: "Back cover" }, { imageUrl: "/images/inner.png", alt: "Inner" }] });
     expect(byPath(buildP1Pages(input()))["/listen"].components.filter((c) => c.type === "AlbumSectionBlock").map((c) => c.props.albumSlug)).toEqual(["ash", "embers"]);
   });
 
@@ -116,7 +116,7 @@ describe("describeP1Pages", () => {
   it("lists where each page goes and what is on it, and what is still the person's to supply", () => {
     const text = describeP1Pages("site-1", buildP1Pages(input()));
     expect(text).toContain("P1 site site-1: 11 pages to create");
-    expect(text).toMatch(/^ {2}albums\/embers\s+Embers {2}\[AlbumHeader, TrackList, ImageGallery\]$/m);
+    expect(text).toMatch(/^ {2}albums\/embers\s+Embers {2}\[AlbumHeader, ImageGallery, TrackList\]$/m);
     expect(text).toMatch(/^ {2}\/ {24}Cinder & Vale {2}\[Hero, TourPreview, AlbumGrid\]$/m);
     expect(text).toContain("Still yours to supply:\n- /bio: The bio page carries only the band description");
     expect(describeP1Pages("site-1", buildP1Pages(input({ bio: "Text." })))).not.toContain("Still yours to supply");

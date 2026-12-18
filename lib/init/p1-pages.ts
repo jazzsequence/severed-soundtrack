@@ -94,9 +94,10 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
   for (const a of albums) {
     const blocks: Block[] = [
       { type: "AlbumHeaderBlock", props: { albumSlug: a.slug, kicker: "", actions: [{ label: "All albums", href: "/albums", style: "outline" }] } },
-      { type: "TrackListBlock", props: { albumSlug: a.slug, heading: "Track list" } },
     ];
+    // The art goes above the track list, which is long and would push it out of reach.
     if (a.gallery?.length) blocks.push({ type: "ImageGalleryBlock", props: { columns: "2", items: a.gallery.map((g) => ({ imageUrl: g.src, alt: g.alt })) } });
+    blocks.push({ type: "TrackListBlock", props: { albumSlug: a.slug, heading: "Track list" } });
     add(`/albums/${a.slug}`, a.title, "", blocks);
   }
 
