@@ -75,6 +75,30 @@ describe("scripts/init-band.ts", () => {
     }
   });
 
+  it("p1-pages sets the About page's picture from --image and --image-alt, and refuses a missing, mistyped or lone one", () => {
+    // A placeholder repo, or one with no P1 site recorded, refuses before it reads any flag (the test above covers that).
+    if (cli("p1-pages").code !== 0) return;
+    const about = (r: { out: string }) => (JSON.parse(r.out) as { pages: { path: string; components: { props: Record<string, unknown> }[]; notes: string[] }[] }).pages.find((p) => p.path === "/about");
+
+    const withAlt = cli("p1-pages", "--image", "/og-default.jpg", "--image-alt", "The card.", "--json");
+    expect(withAlt.code).toBe(0);
+    expect(about(withAlt)?.components[0].props).toMatchObject({ imageUrl: "/og-default.jpg", imageAlt: "The card." });
+    expect(about(withAlt)?.notes.join(" ")).not.toContain("no description");
+
+    const noAlt = cli("p1-pages", "--image", "/og-default.jpg", "--json");
+    expect(noAlt.code).toBe(0);
+    expect(about(noAlt)?.notes.join(" ")).toContain("image has no description");
+
+    const gone = cli("p1-pages", "--image", "/images/no-such-image.jpg");
+    expect(gone.code).toBe(1);
+    expect(gone.err).toContain("No file at public/images/no-such-image.jpg");
+    expect(cli("p1-pages", "--image", "og-default.jpg").err).toContain("public path such as /images/photo.jpg");
+    expect(cli("p1-pages", "--image").err).toContain("--image needs a value");
+    expect(cli("p1-pages", "--image", "--json").err).toContain("--image needs a value");
+    expect(cli("p1-pages", "--image", "/og-default.jpg", "--image-alt", "--json").err).toContain("--image-alt needs a value");
+    expect(cli("p1-pages", "--image-alt", "A card.").err).toContain("give --image too");
+  });
+
   it("apply explains a missing answers file and an invalid one, and changes nothing", () => {
     expect(cli("apply", join(dir, "nope.json")).err).toContain("Could not read");
     const invalid = join(dir, "invalid.json");

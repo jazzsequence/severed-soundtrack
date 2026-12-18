@@ -8,7 +8,7 @@
  * Pure: it reads nothing and creates nothing. The caller loads the repo (readRepoContent) and the skill sends the result to P1, only
  * after the person has said yes to the exact list. Page ids are left out (P1 assigns them).
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { micromark } from "micromark";
@@ -36,6 +36,11 @@ export type P1PageInput = {
   pressArticle: string;
   /** The band's biography as Markdown. Absent: the page carries the band description alone, and says so. */
   bio?: string;
+  /**
+   * The About page's picture: a file under public/, named by its public path, and what it shows (for screen readers). Absent: the template's
+   * placeholder portrait. A picture with no description is built with an empty one and the page says it is still the person's to write.
+   */
+  image?: { src: string; alt?: string };
   /** The designed pages that do not depend on the band's content: home, albums, lyrics, privacy. */
   fixtures: Record<"home" | "albums" | "lyrics" | "privacy", PageDoc>;
 };
@@ -137,6 +142,7 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
     ]);
   }
 
+  const image = input.image ?? { src: "/images/band-portrait.png", alt: `${band.name}, portrait` };
   add(
     "/about",
     "About",
@@ -145,8 +151,8 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
       {
         type: "ImageTextBlock",
         props: {
-          imageUrl: "/images/band-portrait.png",
-          imageAlt: `${band.name}, portrait`,
+          imageUrl: image.src,
+          imageAlt: image.alt ?? "",
           imageSide: "left",
           kicker: "About",
           title: band.name,
@@ -156,7 +162,10 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
         },
       },
     ],
-    input.bio ? [] : ["The About page carries only the band description: write the biography and rebuild it, or edit it in P1."],
+    [
+      ...(input.bio ? [] : ["The About page carries only the band description: write the biography and rebuild it, or edit it in P1."]),
+      ...(image.alt === undefined ? ["The About image has no description for screen readers: give --image-alt and rebuild it, or write it in P1."] : []),
+    ],
   );
 
   if (features.press) {
@@ -191,8 +200,22 @@ export function readBioFile(file: string): string {
   }
 }
 
+/**
+ * The About image's public path, or a readable reason it cannot be used. It must be a file under public/ (that is what "/images/x.jpg"
+ * serves), so a mistyped path is caught here and not as a broken picture on the page.
+ */
+export function checkPublicImage(root: string, src: string): string {
+  if (!src.startsWith("/") || src.startsWith("//") || src.split("/").includes("..")) throw new Error(`--image takes a public path such as /images/photo.jpg, not ${src}`);
+  try {
+    if (statSync(path.join(root, "public", src)).isFile()) return src;
+  } catch {
+    // Falls through to the same message as a directory.
+  }
+  throw new Error(`No file at public${src}: put the image in public/ first, then give its public path`);
+}
+
 /** Loads what buildP1Pages needs from a repo checkout. */
-export function readRepoContent(root: string, bio?: string): P1PageInput {
+export function readRepoContent(root: string, bio?: string, image?: { src: string; alt?: string }): P1PageInput {
   const read = (rel: string) => readFileSync(path.join(root, rel), "utf8");
   const json = <T>(rel: string) => JSON.parse(read(rel)) as T;
   const config = json<{ band: P1PageInput["band"]; features: P1PageInput["features"] }>("band.config.json");
@@ -205,6 +228,7 @@ export function readRepoContent(root: string, bio?: string): P1PageInput {
     merch: json<P1PageInput["merch"]>("data/merch.json"),
     pressArticle: read("content/press/article.md"),
     ...(bio !== undefined ? { bio } : {}),
+    ...(image ? { image: { ...image, src: checkPublicImage(root, image.src) } } : {}),
     fixtures: { home: doc("home"), albums: doc("albums"), lyrics: doc("lyrics"), privacy: doc("privacy") },
   };
 }

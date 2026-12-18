@@ -1,12 +1,13 @@
-import { readFileSync } from "fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { extractDescriptors } from "@pantheon-systems/puck-css/registry-sync";
 import { micromark } from "micromark";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 
 import config from "../puck.config";
-import { buildP1Pages, describeP1Pages, p1PagesProblem, readBioFile, readRepoContent, withoutTour, type Block, type P1PageInput, type PageDoc } from "../lib/init/p1-pages";
+import { buildP1Pages, checkPublicImage, describeP1Pages, p1PagesProblem, readBioFile, readRepoContent, withoutTour, type Block, type P1PageInput, type PageDoc } from "../lib/init/p1-pages";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(resolve(root, rel), "utf-8");
@@ -92,6 +93,26 @@ describe("buildP1Pages", () => {
     const without = byPath(buildP1Pages(input()))["/about"];
     expect(without.components[0].props.body).toBe("A duo.");
     expect(without.notes[0]).toMatch(/only the band description/);
+  });
+
+  it("keeps the template portrait on the About page unless it is given an image", () => {
+    expect(byPath(buildP1Pages(input({ bio: "Text." })))["/about"].components[0].props).toMatchObject({ imageUrl: "/images/band-portrait.png", imageAlt: "Cinder & Vale, portrait" });
+  });
+
+  it("puts the About image and its description on the About page, and nowhere else", () => {
+    const pages = buildP1Pages(input({ bio: "Text.", image: { src: "/images/poster.jpg", alt: "A poster of two people by a van." } }));
+    expect(byPath(pages)["/about"].components[0].props).toMatchObject({ imageUrl: "/images/poster.jpg", imageAlt: "A poster of two people by a van.", body: "Text." });
+    expect(byPath(pages)["/about"].notes).toEqual([]);
+    expect(JSON.stringify(pages.filter((p) => p.path !== "/about"))).not.toContain("poster.jpg");
+  });
+
+  it("says when the About image has no description, and does not make one up", () => {
+    const about = byPath(buildP1Pages(input({ bio: "Text.", image: { src: "/images/poster.jpg" } })))["/about"];
+    expect(about.components[0].props).toMatchObject({ imageUrl: "/images/poster.jpg", imageAlt: "" });
+    expect(about.notes).toHaveLength(1);
+    expect(about.notes[0]).toMatch(/image has no description/);
+    // Still no biography: both notes are there when neither the text nor the description was given.
+    expect(byPath(buildP1Pages(input({ image: { src: "/images/poster.jpg" } })))["/about"].notes).toHaveLength(2);
   });
 
   it("turns the press article into the page's heading, standfirst and metadata", () => {
@@ -185,6 +206,31 @@ describe("describeP1Pages", () => {
     expect(text).toMatch(/^ {2}\/ {24}Cinder & Vale {2}\[Hero, TourPreview, AlbumGrid\]$/m);
     expect(text).toContain("Still yours to supply:\n- /about: The About page carries only the band description");
     expect(describeP1Pages("site-1", buildP1Pages(input({ bio: "Text." })))).not.toContain("Still yours to supply");
+  });
+});
+
+describe("checkPublicImage", () => {
+  const dir = mkdtempSync(resolve(tmpdir(), "p1-image-"));
+  mkdirSync(resolve(dir, "public/images"), { recursive: true });
+  writeFileSync(resolve(dir, "public/images/poster.jpg"), "x");
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("accepts a file that is under public/, named by its public path", () => {
+    expect(checkPublicImage(dir, "/images/poster.jpg")).toBe("/images/poster.jpg");
+  });
+
+  it("says what is wrong with a path that is not one, or a file that is not there", () => {
+    for (const bad of ["images/poster.jpg", "https://example.com/poster.jpg", "//example.com/poster.jpg", "/../secret.jpg", "/images/../../secret.jpg"]) {
+      expect(() => checkPublicImage(dir, bad), bad).toThrow(/public path such as \/images\/photo\.jpg/);
+    }
+    expect(() => checkPublicImage(dir, "/images/missing.jpg")).toThrow(/No file at public\/images\/missing\.jpg/);
+    expect(() => checkPublicImage(dir, "/images")).toThrow(/No file at public\/images/);
+  });
+
+  it("is what readRepoContent runs the --image path through, and it passes the description along", () => {
+    expect(readRepoContent(root, undefined, { src: "/og-default.jpg", alt: "The card." }).image).toEqual({ src: "/og-default.jpg", alt: "The card." });
+    expect(readRepoContent(root).image).toBeUndefined();
+    expect(() => readRepoContent(root, undefined, { src: "/images/no-such-image.jpg" })).toThrow(/No file at public\/images\/no-such-image\.jpg/);
   });
 });
 
