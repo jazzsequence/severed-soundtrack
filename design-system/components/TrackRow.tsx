@@ -3,6 +3,8 @@ import { AppLink } from "./AppLink";
 export type TrackRowProps = {
   number: number;
   title: string;
+  /** Who sings the track (a character, the narrator or an ensemble). Shown under the title; the row looks as before without it. */
+  voice?: string;
   duration?: string;
   /** No audio uploaded yet: the row stays, playback and download are unavailable. */
   hasAudio?: boolean;
@@ -21,10 +23,11 @@ export type TrackRowProps = {
   unavailableLabel?: string;
 };
 
-export function TrackRow({ number, title, duration, hasAudio = true, lyricsHref, current, playing, onPlay, onQueue, justQueued, downloadHref, unavailableLabel = "Audio unavailable" }: TrackRowProps) {
+export function TrackRow({ number, title, voice, duration, hasAudio = true, lyricsHref, current, playing, onPlay, onQueue, justQueued, downloadHref, unavailableLabel = "Audio unavailable" }: TrackRowProps) {
   return (
     <li
-      className={`grid grid-cols-[2rem_1fr_auto] items-center gap-4 border-b border-line px-2 py-3 ${
+      // On a phone the actions (lyrics, time, queue, play, download) take most of the row and left the title one letter wide, so they drop to their own line under it.
+      className={`grid grid-cols-[2rem_1fr] items-center gap-x-4 gap-y-2 border-b border-line px-2 py-3 md:grid-cols-[2rem_1fr_auto] ${
         current ? "bg-raised" : ""
       }`}
     >
@@ -33,9 +36,10 @@ export function TrackRow({ number, title, duration, hasAudio = true, lyricsHref,
       </span>
       <div className="min-w-0">
         <p className={`truncate font-medium ${hasAudio ? "" : "text-muted"}`}>{title}</p>
+        {voice && <p className="truncate text-sm text-muted">{voice}</p>}
         {!hasAudio && <p className="text-xs uppercase tracking-widest text-dim">{unavailableLabel}</p>}
       </div>
-      <div className="flex items-center gap-4 text-sm">
+      <div className="col-start-2 flex items-center gap-4 text-sm empty:hidden md:col-start-auto">
         {lyricsHref && (
           <AppLink href={lyricsHref} className="text-accent-2 underline-offset-4 hover:underline">
             Lyrics
