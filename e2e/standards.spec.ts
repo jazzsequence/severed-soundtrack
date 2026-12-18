@@ -112,6 +112,18 @@ test.describe("page metadata", () => {
     });
   }
 
+  test("no page states how many songs there are", async ({ page }) => {
+    // The tracklist grows until the campaign ends, so a count would be wrong by the next song.
+    for (const route of ["/", "/albums", "/albums/severed", "/listen"]) {
+      await page.goto(route);
+      const text = await page.locator("body").innerText();
+      expect(text, route).not.toMatch(/\b\d+\s+(songs?|tracks?)\b/i);
+      for (const block of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+        expect(block, `${route} JSON-LD`).not.toContain("numTracks");
+      }
+    }
+  });
+
   test("structured data parses and album pages describe their tracks", async ({ page }) => {
     await page.goto("/albums/severed");
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
