@@ -1,6 +1,6 @@
 ---
 name: init-p1-pages
-description: Create the P1 pages for a band's site (home, albums, an album page each, listen, lyrics, tour, merch, bio, press, privacy) as drafts, from the band's own repo content. Use after /init-band has run and the sample albums, shows, merch and copy have been replaced, when the site's P1 pages do not exist yet, or when asked to create or rebuild them. It never publishes anything.
+description: Create the P1 pages for a band's site (home, albums, an album page each, listen, lyrics, tour, merch, about, press, privacy) as drafts, from the band's own repo content. Use after /init-band has run and the sample albums, shows, merch and copy have been replaced, when the site's P1 pages do not exist yet, or when asked to create or rebuild them. It never publishes anything.
 ---
 
 # Create the band's P1 pages
@@ -29,7 +29,7 @@ The helper does the deterministic work: `pnpm exec tsx scripts/init-band.ts p1-p
 
 ## Step 1: the biography
 
-The bio page needs the band's biography. Ask for it as Markdown (a few paragraphs is plenty), or whether to use the one-line band description alone for now. Save it to `docs/bio.md` (gitignored). Never invent a biography.
+The About page needs the band's biography. Ask for it as Markdown (a few paragraphs is plenty), or whether to use the one-line band description alone for now. Save it to `docs/bio.md` (gitignored). Never invent a biography.
 
 ## Step 2: build and show the list
 
@@ -51,7 +51,7 @@ Say it in one message: "I will create these N draft pages on `main` of the P1 si
 
 That pages created on `main` are drafts rests on what CLAUDE.md says, and the P1 tools give no way to read a page's published state, so test it before relying on it.
 
-**First, the test page.** Create `/privacy` first: its content is the same as the repo's own privacy page, so if drafts turned out not to be drafts, nothing a visitor sees would change. (If `/privacy` already exists, use another page whose content equals the repo's version, such as `/albums` or `/lyrics`, never `/bio`, `/tour` or `/merch`, which differ, and say which page is the test.) Then:
+**First, the test page.** Create `/privacy` first: its content is the same as the repo's own privacy page, so if drafts turned out not to be drafts, nothing a visitor sees would change. (If `/privacy` already exists, use another page whose content equals the repo's version, such as `/albums` or `/lyrics`, never `/about`, `/tour` or `/merch`, which differ, and say which page is the test.) Then:
 
 1. `list_documents` again: the new page must appear. That shows drafts are listed on `main`, which step 3's comparison relies on. If it does not appear, stop.
 2. Ask the person to open the site in the P1 dashboard and tell you whether that page is shown as unpublished. **Continue only when they confirm it is not live.** If it is live, or they cannot tell, stop, say so, and create nothing else.
