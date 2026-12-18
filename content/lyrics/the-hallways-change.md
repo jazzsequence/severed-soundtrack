@@ -22,7 +22,7 @@ I swear the door was on the left
 
 ### Verse 2
 Every bathroom is the same bathroom
-There's a room under the room
+There are rooms under the rooms
 Two little marks on my arm
 And nobody will explain them
 
@@ -32,9 +32,9 @@ The hallways change
 
 ### Chorus
 Somebody check the map
-It wasn't like this on Monday
+It wasn't like this on Tuesday
 Somebody check the map
-I swear the door was on the left
+I swear the door was on the right
 
 ### Bridge
 Gordon, I left the book in your desk
@@ -44,13 +44,17 @@ Just don't throw it out
 
 ### Verse 3
 I asked to leave
-They said that's fine
-They said it's just downstairs
+They said that's fine (They didn’t send me down the elevator)
+They said it's just downstairs (They didn’t send me down the elevator)
 A lobby, a desk, a room just larger than a closet
 
 ### Final Chorus
 Somebody check the map
-It wasn't like this on Monday
+It wasn't like this on Wednesday
+Somebody check the map
+I swear the door was down the hall
+Somebody check the map
+It wasn't like this on Friday
 Somebody check the map
 I heard the door
 That's all I heard
