@@ -39,7 +39,8 @@
     "initialized": true
   },
   "hosting": {
-    "pantheonSite": "severed-soundtrack"
+    "pantheonSite": "severed-soundtrack",
+    "p1SiteId": "ba97b7ad-f2eb-4c5a-970b-95d5b9930f9b"
   },
   "editorial": {
     "offLimitsFile": "docs/off-limits.md"

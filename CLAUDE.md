@@ -16,8 +16,8 @@ Recorded by `/init-band` on 2026-12-18. Change them in `band.config.json` (then 
 - **Sections on:** Lyrics. **Off:** Tour and tickets, Merch, Tour map, Press; their routes return 404 and they drop out of the nav, sitemap and `llms.txt`. **Press kit off:** it is a P1-only page, so this only removes its footer link and its sitemap and `llms.txt` entries; unpublish the page in P1 to take it down.
 - **Type:** headings in Share Tech Mono, body in IBM Plex Mono; the wordmark uses the display face; kickers use the display face.
 - **Palette:** see `band.config.json`; the gate needed no adjustments.
-- **Hosting:** Pantheon site `severed-soundtrack`; P1 site not set yet; audio host not set yet (`NEXT_PUBLIC_AUDIO_BASE_URL`).
-- **Workflows installed:** `test-deployed-site.yml`.
+- **Hosting:** Pantheon site `severed-soundtrack`; P1 site `ba97b7ad-f2eb-4c5a-970b-95d5b9930f9b` (public URL and allowed origins set; not yet linked to the Pantheon site); audio host not set yet (`NEXT_PUBLIC_AUDIO_BASE_URL`).
+- **Workflows installed:** `test-deployed-site.yml`, `sync-puck-registry.yml`.
 - Secrets are never in files; see "Secrets on Pantheon" below for how each is set.
 
 ## Commit review (reviewer agent)
@@ -179,7 +179,7 @@ Show map. A published P1 `/privacy` page is a separate copy, so any later change
 
 - `test-pantheon.yml`: lint, typecheck, unit, build, accessibility (Playwright + axe), all on the runner with placeholder credentials. Nothing here needs a Pantheon environment or secrets; the deployed-site check is its own workflow (below). Storybook is built only by `storybook-preview.yml` (every PR), not here.
 - `promote-pantheon.yml`: push to `test` or `live` branch tags `pantheon_test_N` / `pantheon_live_N`.
-- `examples/workflows/sync-puck-registry.yml`: not installed (no P1 site recorded yet). Install it once the site has its own P1 site and the three secrets; until then use `pnpm sync:registry` or the P1 MCP `sync_components`.
+- `sync-puck-registry.yml`: syncs the Puck registry on pushes touching `components/puck/**`. Needs `CSS_BASE_URL`, `CSS_SITE_ID`, `CSS_REGISTRY_API_KEY` as repo secrets, for this site's own P1 only; skipped for Dependabot pushes.
 - `storybook-preview.yml`: per-PR preview at `https://<owner>.github.io/<repo>/pr-N/` (gh-pages; needs
   Pages enabled, which needs a public repo or paid plan). Both jobs that push `gh-pages` (publish, and cleanup on close) share one concurrency group with `queue: max`, because two runs pushing it at once reject each other and fail the required check (it happened on a sister site, on two PRs two minutes apart). `queue: max` is what stops a waiting run from being cancelled by the next one; the plain default would drop previews.
 - Repo secrets: `PANTHEON_MACHINE_TOKEN` (also as a Dependabot secret; a Pantheon personal access token, which expires 90 days after it is created, so replace both copies before then: SETUP.md step 0a) for `promote-pantheon.yml` and the deployed-site check, plus the three registry-sync secrets when that workflow is installed. The always-on CI checks run on placeholders and need none.
