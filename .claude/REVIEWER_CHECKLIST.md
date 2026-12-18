@@ -58,7 +58,7 @@ pnpm build        # build
 3. Types clean (`pnpm typecheck`)
 4. Build succeeds (`pnpm build`)
 
-E2E (`pnpm test:e2e`) is not run per commit: it needs a fresh build and a free port 3100, and CI runs it on every PR.
+E2E (`pnpm test:e2e`) is not run per commit: it needs a fresh build and a free port (3100 by default; set `E2E_PORT=<n>` to a port no other run is using, for example when several worktrees are reviewed at once), and CI runs it on every PR.
 The author runs it before opening the PR. Do run it, as a separate call after the build, when the staged change touches
 `e2e/`, a route under `app/`, or `design-system/` — and report it as item 4a.
 

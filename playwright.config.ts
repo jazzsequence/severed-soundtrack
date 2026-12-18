@@ -4,7 +4,22 @@ import { defineConfig, devices } from "@playwright/test";
  * Accessibility checks run against the production standalone server, the same artifact Pantheon runs.
  * Build first (`pnpm build`); CI does this before invoking `pnpm test:a11y`.
  */
-const PORT = 3100;
+
+/**
+ * 3100 unless E2E_PORT says otherwise. Two runs at once (two checkouts, parallel agents) need two ports: on one,
+ * `reuseExistingServer` below attaches the second run to the first run's server, built from different code, and
+ * both report on the wrong build. Give each checkout its own port and each its own build.
+ */
+function e2ePort(): number {
+  const raw = process.env.E2E_PORT;
+  if (!raw) return 3100;
+  const port = Number(raw);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`E2E_PORT must be a whole number from 1 to 65535, got "${raw}"`);
+  }
+  return port;
+}
+const PORT = e2ePort();
 
 export default defineConfig({
   testDir: "./e2e",
