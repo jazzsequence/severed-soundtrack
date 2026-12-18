@@ -24,9 +24,9 @@ describe("lyrics", () => {
   });
 
   it("parses a seeded lyric with its labelled sections", async () => {
-    const l = await getLyric("first-song");
-    expect(l).toMatchObject({ title: "First Song", album: "debut", track: 1 });
-    expect(l?.sections.map((x) => x.label)).toEqual(["Verse 1", "Chorus"]);
+    const l = await getLyric("orientation");
+    expect(l).toMatchObject({ title: "Orientation", album: "severed", track: 1 });
+    expect(l?.sections.map((x) => x.label)).toEqual(["Verse 1", "Pre-Chorus", "Chorus", "Verse 2", "Pre-Chorus", "Chorus", "Bridge", "Final Chorus", "Outro"]);
   });
 
   it("loads every seeded lyric", async () => {
@@ -38,9 +38,9 @@ describe("lyrics", () => {
 
 describe("catalog", () => {
   it("names audio files <NN>-<slug>.m4a", () => {
-    const t = { number: 3, slug: "third-song", title: "x" };
-    expect(audioFile(t)).toBe("03-third-song.m4a");
-    expect(audioKey("debut", t)).toBe("debut/03-third-song.m4a");
+    const t = { number: 3, slug: "back-of-the-toilet", title: "x" };
+    expect(audioFile(t)).toBe("03-back-of-the-toilet.m4a");
+    expect(audioKey("severed", t)).toBe("severed/03-back-of-the-toilet.m4a");
   });
 
   it("has a lyric for every track that claims one", async () => {
@@ -49,9 +49,15 @@ describe("catalog", () => {
     for (const a of catalog) for (const t of a.tracks) expect(t.hasLyrics).toBe(lyrics.has(t.slug));
   });
 
-  it("has exactly one featured album, and unreleased material has no year", () => {
+  it("has exactly one featured album", () => {
     expect(albums.filter((a) => a.featured)).toHaveLength(1);
-    expect(albums.find((a) => a.slug === "unreleased")?.year).toBeUndefined();
+  });
+
+  it("numbers each album's tracks without gaps or repeats, with a unique slug each", () => {
+    for (const a of albums) {
+      expect(a.tracks.map((t) => t.number), a.slug).toEqual(a.tracks.map((_, i) => i + 1));
+      expect(new Set(a.tracks.map((t) => t.slug)).size, a.slug).toBe(a.tracks.length);
+    }
   });
 
   it("gives a voice, when a track has one, as a non-blank string", () => {
