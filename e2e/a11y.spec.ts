@@ -9,7 +9,7 @@ const routes = [
   "/albums",
   "/albums/severed",
   "/listen",
-  ...when("lyrics", "/lyrics", "/lyrics/orientation", "/lyrics/the-hallways-change"),
+  ...when("lyrics", "/lyrics", "/lyrics/orientation", "/lyrics/the-hallways-change", "/lyrics/green-carpet" /* has glossed Japanese lines */),
   ...when(
     "tour",
     "/tour",
