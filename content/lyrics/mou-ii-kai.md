@@ -12,9 +12,9 @@ To whoever you choose
 
 ### Chorus
 Are you ready yet?
-(まあだだよ)
+(まあだだよ) {maa da da yo | not yet!}
 Are you ready yet?
-(まあだだよ)
+(まあだだよ) {maa da da yo | not yet!}
 I'm counting slowly, little one
 I'm counting slowly as I can
 
@@ -23,13 +23,13 @@ You think the dark is only waiting
 Like someone hiding in the hall
 Somebody hid so well, little one
 Nobody's called her name at all
-(おかあさん まだ かくれてる)
+(おかあさん まだ かくれてる) {okāsan mada kakureteru | mother's still hiding}
 
 ### Chorus
 Are you ready yet?
-(まあだだよ)
+(まあだだよ) {maa da da yo | not yet!}
 Are you ready yet?
-(まあだだよ)
+(まあだだよ) {maa da da yo | not yet!}
 I'm counting slowly, little one
 I'm counting slowly as I can
 
@@ -40,15 +40,15 @@ I never asked to be it
 I only kept my eyes shut tight
 
 ### Bridge
-One day to hide (いち)
-Two days to hide (に)
-Three days, and I open my eyes (さん)
+One day to hide (いち) {ichi | one}
+Two days to hide (に) {ni | two}
+Three days, and I open my eyes (さん) {san | three}
 
 ### Final Chorus
 Are you ready yet?
-(まあだだよ)
+(まあだだよ) {maa da da yo | not yet!}
 Are you ready yet?
-(まあだだよ)
+(まあだだよ) {maa da da yo | not yet!}
 I'm counting slowly, little one
 I'm counting slowly as I can
-(もういいよ)
+(もういいよ) {mō ii yo | ready! (come and find me)}

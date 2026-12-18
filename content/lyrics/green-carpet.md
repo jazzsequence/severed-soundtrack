@@ -19,10 +19,10 @@ Nothing to push off
 ### Chorus
 Take the number
 It hurts
-(いたい)
+(いたい) {itai | it hurts}
 Take the number
 Stay up
-(はなせない)
+(はなせない) {hanasenai | can't let go}
 Let go
 Go under
 
@@ -41,10 +41,10 @@ Is a piece that isn't coming back
 ### Chorus
 Take the number
 It hurts
-(いたい)
+(いたい) {itai | it hurts}
 Take the number
 Stay up
-(はなせない)
+(はなせない) {hanasenai | can't let go}
 Let go
 Go under
 
@@ -62,17 +62,17 @@ A knife out of his boot
 Too big for the boot it came from
 He doesn't hurry
 He starts to cut
-(にく)
+(にく) {niku | flesh}
 
 ### Final Chorus
 Take the number
 It hurts
-(いたい)
+(いたい) {itai | it hurts}
 Take the number
 Stay up
-(はなせない)
+(はなせない) {hanasenai | can't let go}
 (Cut)
 He wakes up screaming
 While it's still being cut
-(あくむ)
-(にく)
+(あくむ) {akumu | nightmare}
+(にく) {niku | flesh}
