@@ -1,5 +1,5 @@
 ---
-title: "Dell"
+title: "The Hallways Change"
 album: severed
 track: 7
 ---
