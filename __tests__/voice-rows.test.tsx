@@ -18,8 +18,22 @@ describe("voice", () => {
     expect(html.match(/<p[ >]/g)).toHaveLength(1);
   });
 
-  it("labels the voice on the lyrics page, and shows nothing without one", () => {
-    expect(renderToStaticMarkup(<LyricsBlock title="Green Carpet" voice="Gordon" sections={sections} />)).toMatch(/Voice<\/span>Gordon/);
-    expect(renderToStaticMarkup(<LyricsBlock title="Green Carpet" sections={sections} />)).not.toContain("Voice");
+  it("puts the voice above the lyrics title, with no label", () => {
+    const html = renderToStaticMarkup(<LyricsBlock title="Green Carpet" album="Severed" voice="Gordon" sections={sections} />);
+    expect(html).toMatch(/<p class="font-kicker[^"]*">Gordon<\/p><h1[^>]*>Green Carpet<\/h1>/);
+    expect(html).not.toContain("Voice");
+  });
+
+  it("shows the album as the line above the title only when there is no voice", () => {
+    const withVoice = renderToStaticMarkup(<LyricsBlock title="Green Carpet" album="Severed" voice="Gordon" sections={sections} />);
+    expect(withVoice).not.toContain("Severed");
+    expect(withVoice.match(/font-kicker/g)).toHaveLength(1);
+    const without = renderToStaticMarkup(<LyricsBlock title="Green Carpet" album="Severed" sections={sections} />);
+    expect(without).toMatch(/<p class="font-kicker[^"]*">Severed<\/p><h1/);
+    expect(without.match(/font-kicker/g)).toHaveLength(1);
+  });
+
+  it("has no line above the title when there is neither a voice nor an album", () => {
+    expect(renderToStaticMarkup(<LyricsBlock title="Green Carpet" sections={sections} />)).not.toContain("font-kicker");
   });
 });
