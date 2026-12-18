@@ -70,7 +70,8 @@ Icons and the 1200x630 social card (`public/og-default.jpg`) are generated from 
 To put the band's hero photo behind the name on the card, as most bands' links should show, add the photo under `public/images/` (the one the home page hero uses) and run
 `node scripts/make-brand-assets.mjs --hero public/images/<hero-file>`. The photo is cropped to the card's shape; if that cuts the subject, say which part to keep with
 `--focus <x%>,<y%>` (percentages from the top left, default `50,50`; `--focus 50,25` keeps the upper middle). Look at `public/og-default.jpg` before committing it: the name sits over a dark fade
-at the foot of the photo, so keep the subject out of the bottom third. Run it with the same `--hero` every time: without it (and when `/init-band` re-themes the site) the card goes back to the plain one.
+at the foot of the photo, so keep the subject out of the bottom third. If the photo already has the name lettered into it, add `--no-name`: the card is then the photo alone, with no second copy
+of the name, accent bar or dark fade on top of the lettering. Run it with the same `--hero` (and `--focus`, `--no-name`) every time: without them (and when `/init-band` re-themes the site) the card goes back to the plain one.
 
 ## Standards and discovery
 
