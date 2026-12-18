@@ -68,5 +68,202 @@
         "title": "Work in Progress"
       }
     ]
+  },
+  {
+    "slug": "severed",
+    "title": "Severed",
+    "kind": "LP",
+    "year": 2026,
+    "cover": "/images/placeholder-cover.png",
+    "blurb": "A rock opera, still being written, sung by whoever was in the room.",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "slug": "calibration",
+        "title": "Calibration",
+        "voice": "Narrator"
+      },
+      {
+        "number": 2,
+        "slug": "progress-bar",
+        "title": "Progress Bar",
+        "voice": "Axiom chorus"
+      },
+      {
+        "number": 3,
+        "slug": "back-of-the-toilet",
+        "title": "Back of the Toilet",
+        "voice": "Narrator"
+      },
+      {
+        "number": 4,
+        "slug": "congratulations-gordon-w",
+        "title": "Congratulations Gordon W.",
+        "voice": "Gordon"
+      },
+      {
+        "number": 5,
+        "slug": "shortwave",
+        "title": "Shortwave",
+        "voice": "Nyx"
+      },
+      {
+        "number": 6,
+        "slug": "two-bandaids",
+        "title": "Two Bandaids",
+        "voice": "Occupational Health receptionist"
+      },
+      {
+        "number": 7,
+        "slug": "dell",
+        "title": "Dell",
+        "voice": "Dell (posthumous)"
+      },
+      {
+        "number": 8,
+        "slug": "the-back-of-someones-head",
+        "title": "The Back of Someone's Head",
+        "voice": "Narrator"
+      },
+      {
+        "number": 9,
+        "slug": "saturday",
+        "title": "Saturday",
+        "voice": "Ava Two-Rivers"
+      },
+      {
+        "number": 10,
+        "slug": "elain",
+        "title": "Elain",
+        "voice": "Elain"
+      },
+      {
+        "number": 11,
+        "slug": "nothing-happened-sunday",
+        "title": "Nothing Happened Sunday",
+        "voice": "Men in black"
+      },
+      {
+        "number": 12,
+        "slug": "the-hallways-change",
+        "title": "The Hallways Change",
+        "voice": "The building"
+      },
+      {
+        "number": 13,
+        "slug": "withered-figures",
+        "title": "Withered Figures",
+        "voice": "Avatar chorus"
+      },
+      {
+        "number": 14,
+        "slug": "no-goats-on-the-floor",
+        "title": "No Goats on the Floor",
+        "voice": "Calvin"
+      },
+      {
+        "number": 15,
+        "slug": "overtime",
+        "title": "Overtime",
+        "voice": "Gordon + outie chorus"
+      },
+      {
+        "number": 16,
+        "slug": "the-switch",
+        "title": "The Switch",
+        "voice": "Two female voices"
+      },
+      {
+        "number": 17,
+        "slug": "akumu-kun",
+        "title": "Akumu-kun",
+        "voice": "Narrator + the boy (Japanese)"
+      },
+      {
+        "number": 18,
+        "slug": "two-versions",
+        "title": "Two Versions",
+        "voice": "Observer lead + a twin voice"
+      },
+      {
+        "number": 19,
+        "slug": "dip",
+        "title": "Dip",
+        "voice": "Observer, soft Scottish accent"
+      },
+      {
+        "number": 20,
+        "slug": "green-carpet",
+        "title": "Green Carpet",
+        "voice": "Observer"
+      },
+      {
+        "number": 21,
+        "slug": "wouldnt-want-to-be-here",
+        "title": "Wouldn't Want to Be Here",
+        "voice": "Tom + Dr. Hart"
+      },
+      {
+        "number": 22,
+        "slug": "safe-in-a-drawer",
+        "title": "Safe in a Drawer",
+        "voice": "Lorna"
+      },
+      {
+        "number": 23,
+        "slug": "two-rows-of-houses",
+        "title": "Two Rows of Houses",
+        "voice": "Luther"
+      },
+      {
+        "number": 24,
+        "slug": "carrier",
+        "title": "Carrier",
+        "voice": "The pigeon"
+      },
+      {
+        "number": 25,
+        "slug": "dreamcatcher",
+        "title": "Dreamcatcher",
+        "voice": "Weathered baritone"
+      },
+      {
+        "number": 26,
+        "slug": "asked-in",
+        "title": "Asked In",
+        "voice": "Cold bass-baritone + low male chorus"
+      },
+      {
+        "number": 27,
+        "slug": "indoor-rain",
+        "title": "Indoor Rain",
+        "voice": "Female lead + gang shouts"
+      },
+      {
+        "number": 28,
+        "slug": "mou-ii-kai",
+        "title": "もういいかい",
+        "voice": "Akumu + Niku's thoughts (Japanese)"
+      },
+      {
+        "number": 29,
+        "slug": "cold-boot",
+        "title": "Cold Boot",
+        "voice": "Relay"
+      },
+      {
+        "number": 30,
+        "slug": "break-the-stem",
+        "title": "Break the Stem",
+        "voice": "Gloria"
+      },
+      {
+        "number": 31,
+        "slug": "founders-day",
+        "title": "Founder's Day",
+        "voice": "The house's docent"
+      }
+    ]
   }
 ]
