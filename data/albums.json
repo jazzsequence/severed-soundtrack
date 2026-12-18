@@ -82,13 +82,13 @@
         "number": 1,
         "slug": "orientation",
         "title": "Orientation",
-        "voice": "Narrator"
+        "voice": "Axiom"
       },
       {
         "number": 2,
         "slug": "progress-bar",
         "title": "Progress Bar",
-        "voice": "Axiom chorus"
+        "voice": "Axiom"
       },
       {
         "number": 3,
