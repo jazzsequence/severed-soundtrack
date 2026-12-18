@@ -60,6 +60,8 @@ That pages created on `main` are drafts rests on what CLAUDE.md says, and the P1
 
 **Then the rest**, one at a time, from the `--json` output (the command from step 2 with the same flags, so the pages created are the ones approved: `pnpm exec tsx scripts/init-band.ts p1-pages --bio docs/bio.md --image <public path> --image-alt "<description>" --json`): `create_page` with `site_id`, the `main` workstream's id as `branch_id`, `document_path` (the `documentPath` field, exactly as given), `components`, and `root_props` of `{ "title": ..., "description": ... }`. Report each result as it lands. If one fails, stop, show the error, and ask; do not retry blindly, and do not carry on to the rest. Never create a page that was not in the list the person approved.
 
+**If `create_page` refuses a prop** (for example `Unknown prop "markdown" on "ArticleBlock". Allowed: id, body, kicker.`), the page definition is out of step with the blocks the site has registered. Do not create the rest: stop and report the exact error, the page it was for, and which pages were already created (they stay as drafts). Do not strip or rename the prop yourself to get it through, never edit the page into shape (not with `update_page` or `apply_document_edits`), and never change the registered blocks (no `sync_components`, `register_component` or `update_component`) to widen what is allowed. The fix is in `lib/init/p1-pages.ts`, as a code change the owner reviews; once it has merged, rebuild the list and ask for a fresh yes.
+
 ## Step 6: check and hand over
 
 `list_documents` again and compare with the approved list; report any that are missing. Then say plainly:

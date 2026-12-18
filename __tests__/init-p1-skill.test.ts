@@ -72,6 +72,17 @@ describe("the /init-p1-pages skill", () => {
     expect(step5).toContain("`documentPath`");
   });
 
+  it("stops and reports when create_page rejects a prop, and never edits a page or the registry to force it through", () => {
+    const step5 = section("## Step 5", "## Step 6");
+    expect(step5).toContain("refuses a prop");
+    expect(step5).toContain('Unknown prop "markdown" on "ArticleBlock"');
+    expect(step5).toContain("stop and report");
+    expect(step5).toContain("never edit the page");
+    expect(step5).toContain("never change the registered blocks");
+    expect(step5).toContain("`lib/init/p1-pages.ts`");
+    expect(step5.indexOf("refuses a prop")).toBeGreaterThan(step5.indexOf("Then the rest"));
+  });
+
   it("hands over with the pages as drafts and publishing as theirs", () => {
     const step6 = section("## Step 6", "## Quick reference");
     expect(step6).toContain("drafts");
