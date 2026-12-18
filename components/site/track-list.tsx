@@ -27,6 +27,7 @@ export function TrackList({ tracks }: { tracks: CatalogTrack[] }) {
             key={t.slug}
             number={t.number}
             title={t.title}
+            voice={t.voice}
             hasAudio={t.hasAudio}
             lyricsHref={t.hasLyrics ? `/lyrics/${t.slug}` : undefined}
             current={isCurrent}
