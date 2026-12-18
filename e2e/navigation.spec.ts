@@ -39,7 +39,7 @@ test("album cards and buttons navigate without reloading the page", async ({ pag
 });
 
 test("the wordmark link goes home without reloading", async ({ page }) => {
-  await navigateWithoutReload(page, "/bio", () => page.getByRole("link", { name: `${band.name}, home` }).click(), /\/$/);
+  await navigateWithoutReload(page, "/about", () => page.getByRole("link", { name: `${band.name}, home` }).click(), /\/$/);
 });
 
 test("the site has a favicon, an apple touch icon and a theme colour", async ({ page, request }) => {
@@ -50,4 +50,10 @@ test("the site has a favicon, an apple touch icon and a theme colour", async ({ 
   const ico = await request.get("/favicon.ico");
   expect(ico.status()).toBe(200);
   expect(ico.headers()["content-type"]).toMatch(/icon/);
+});
+
+test("the old /bio address redirects permanently to /about", async ({ request }) => {
+  const res = await request.get("/bio", { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(new URL(res.headers()["location"], "http://x").pathname).toBe("/about");
 });
