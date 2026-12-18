@@ -18,6 +18,7 @@ Recorded by `/init-band` on 2026-12-18. Change them in `band.config.json` (then 
 - **Palette:** see `band.config.json`; the gate needed no adjustments.
 - **Hosting:** Pantheon site `severed-soundtrack`; P1 site `ba97b7ad-f2eb-4c5a-970b-95d5b9930f9b` (public URL `https://severedsoundtrack.jazzsequence.com` and allowed origins set; linked to Pantheon site id `3e48d288-bf5c-4912-a63a-3ab4eb25ab73`, org `cxr`, plan Performance Medium); audio host not set yet (`NEXT_PUBLIC_AUDIO_BASE_URL`).
 - **Soundtrack shape:** an out-of-game campaign soundtrack, public and player-safe, one release (`severed`). Each track in `data/albums.json` has a `voice` (the character or narrator who sings it; set on every track, not yet shown on the site: that is a design-system change). Lyrics ship as written. The "moment in the game" notes are meant to be editable in P1 and sit above the lyrics (not built yet). **Never state a track count** in copy, metadata, structured data, comments or docs: the tracklist grows until the campaign ends; say "a rock opera, still being written".
+- **Links to the sibling sites:** `band.social` holds PARIS, Dead Prom Queens and Cilla Hex, which the footer renders as plain outbound links (nothing is requested from them, so the Privacy page needs no change). It is the only consumer of `band.social`, so these are not emitted as `sameAs` in structured data.
 - **Workflows installed:** `test-deployed-site.yml`, `sync-puck-registry.yml`.
 - Secrets are never in files; see "Secrets on Pantheon" below for how each is set.
 

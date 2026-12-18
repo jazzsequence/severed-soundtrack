@@ -7,7 +7,11 @@
     "fictional": true,
     "siteUrl": "https://severedsoundtrack.jazzsequence.com",
     "copyrightYear": 2026,
-    "social": []
+    "social": [
+      { "label": "PARIS", "url": "https://paris.jazzsequence.com" },
+      { "label": "Dead Prom Queens", "url": "https://deadpromqueens.jazzsequence.com" },
+      { "label": "Cilla Hex", "url": "https://cilla.jazzsequence.com" }
+    ]
   },
   "features": {
     "tour": false,
