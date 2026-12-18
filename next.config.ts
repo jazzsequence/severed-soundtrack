@@ -111,6 +111,10 @@ const nextConfig: NextConfig = {
     "@pantheon-systems/puck-css",
     "@pantheon-systems/p1-next-sdk",
   ],
+  // The bio page is the About page now. Permanent, so links and search results move with it.
+  async redirects() {
+    return [{ source: "/bio", destination: "/about", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: baseHeaders },

@@ -24,7 +24,7 @@ describe("pages that read P1 content have a revalidation window", () => {
 
   it("finds the pages it is meant to cover", () => {
     const names = readers.map((f) => relative(site, f));
-    for (const expected of ["page.tsx", "albums/page.tsx", "lyrics/page.tsx", "press/page.tsx", "privacy/page.tsx", "tour/page.tsx", "bio/page.tsx"]) {
+    for (const expected of ["page.tsx", "albums/page.tsx", "lyrics/page.tsx", "press/page.tsx", "privacy/page.tsx", "tour/page.tsx", "about/page.tsx"]) {
       expect(names, expected).toContain(expected);
     }
   });

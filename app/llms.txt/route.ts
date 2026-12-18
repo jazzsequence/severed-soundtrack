@@ -11,7 +11,7 @@ export function GET() {
     features.lyrics && `- [Lyrics](${SITE_URL}/lyrics): every lyric`,
     features.press && `- [Press](${SITE_URL}/press): interviews and reviews`,
     features.pressKit && `- [Press kit](${SITE_URL}/press/kit): bios, quick facts, photos and artwork`,
-    `- [Bio](${SITE_URL}/bio)`,
+    `- [About](${SITE_URL}/about)`,
   ].filter(Boolean);
   const body = [
     `# ${band.name}`,

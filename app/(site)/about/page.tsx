@@ -13,23 +13,23 @@ import { P1Page } from "../../../components/site/p1-page";
 export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const doc = await getP1Page("/bio");
+  const doc = await getP1Page("/about");
   return pageMetadata({
-    title: rootProp(doc, "title") ?? "Bio",
+    title: rootProp(doc, "title") ?? "About",
     description: rootProp(doc, "description") ?? band.description,
-    path: "/bio",
+    path: "/about",
     image: "/images/severed-elevator-poster.jpg",
   });
 }
 
 /** Renders the published P1 page when there is one; otherwise this copy. */
-export default async function Bio() {
-  const doc = await getP1Page("/bio");
+export default async function About() {
+  const doc = await getP1Page("/about");
   if (doc) {
     return (
       <>
         <JsonLd data={artistData()} />
-        <P1Page data={doc} path="/bio" />
+        <P1Page data={doc} path="/about" />
       </>
     );
   }
