@@ -41,7 +41,7 @@ for (const [fixture, route] of PAIRS) {
       const code = await words(page);
       await page.goto(`/e2e-fixtures/${fixture}`);
       const p1 = await words(page);
-      expect(p1.length).toBeGreaterThan(50);
+      expect(p1.length).toBeGreaterThan(20); // a sanity floor against an empty page: /albums is short with one release
       expect(p1).toBe(code);
     });
 
