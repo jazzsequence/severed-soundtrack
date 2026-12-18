@@ -9,7 +9,7 @@ This template is for P1 sites. Every public page can be a P1 page: P1 renders a 
 
 Work through the steps in order. Present command output to the person yourself: they cannot see it unless you show it. P1's tools say "workstream" where their parameter names say "branch"; say "workstream" to the person.
 
-The helper does the deterministic work: `pnpm exec tsx scripts/init-band.ts p1-pages` builds each page's definition from the repo (`--json` for the definitions, `--bio <file>` for the biography). It builds and prints only. You do the asking, the checking against P1, and the creating.
+The helper does the deterministic work: `pnpm exec tsx scripts/init-band.ts p1-pages` builds each page's definition from the repo (`--json` for the definitions, `--bio <file>` for the biography, `--image <public path>` and `--image-alt <text>` for the About photo). It builds and prints only. You do the asking, the checking against P1, and the creating.
 
 ## Rules that never bend
 
@@ -27,13 +27,15 @@ The helper does the deterministic work: `pnpm exec tsx scripts/init-band.ts p1-p
 3. Confirm the site, read-only: `list_sites` must list `hosting.p1SiteId`. If it does not, stop; never use a site you did not find there.
 4. The blocks must be registered on the site first. With the P1 MCP, read-only: `list_branches` for the site (note the `main` workstream's id), then `list_components` on it. If the band's blocks (`HeroBlock`, `TourDatesBlock`, `AlbumHeaderBlock` ...) are not there, stop: the registry has not been synced (`pnpm sync:registry`, or the registry workflow, or the MCP's `sync_components`). Syncing is outward-facing: print the exact command and wait for a yes.
 
-## Step 1: the biography
+## Step 1: the biography and the About photo
 
 The About page needs the band's biography. Ask for it as Markdown (a few paragraphs is plenty), or whether to use the one-line band description alone for now. Save it to `docs/bio.md` (gitignored). Never invent a biography.
 
+Ask for the About photo in the same breath: a file in `public/` (for example `public/images/<name>.jpg`; the build checks it is there) and one sentence saying what it shows, for screen readers. They give the path as `--image /images/<name>.jpg` and the sentence as `--image-alt "<text>"`. The file has to be deployed with the site for the page to show it, so it must be committed and merged first. If they have no photo yet, leave `--image` out: the page then uses the template's solid-colour placeholder portrait, which is not a picture of the band, so say so. If they give a photo and no description, ask for one and do not write one yourself; the build lists it as still theirs to supply.
+
 ## Step 2: build and show the list
 
-Run `pnpm exec tsx scripts/init-band.ts p1-pages --bio docs/bio.md` (without `--bio` if they chose the description alone) and **show the whole output**: the pages, their document paths and blocks, and anything still theirs to supply. A switched-off section (tour, merch, lyrics, press) has no page, and that is right. Note that once a `/tour` page is published, the shows come from its Tour dates block and `data/tour.json` becomes the fallback; the same is true of merch.
+Run `pnpm exec tsx scripts/init-band.ts p1-pages --bio docs/bio.md --image <public path> --image-alt "<description>"` (without `--bio` if they chose the description alone, and without the image flags if they have no photo yet) and **show the whole output**: the pages, their document paths and blocks, and anything still theirs to supply. A switched-off section (tour, merch, lyrics, press) has no page, and that is right. Note that once a `/tour` page is published, the shows come from its Tour dates block and `data/tour.json` becomes the fallback; the same is true of merch.
 
 ## Step 3: check what is already in P1
 
@@ -56,7 +58,9 @@ That pages created on `main` are drafts rests on what CLAUDE.md says, and the P1
 1. `list_documents` again: the new page must appear. That shows drafts are listed on `main`, which step 3's comparison relies on. If it does not appear, stop.
 2. Ask the person to open the site in the P1 dashboard and tell you whether that page is shown as unpublished. **Continue only when they confirm it is not live.** If it is live, or they cannot tell, stop, say so, and create nothing else.
 
-**Then the rest**, one at a time, from the `--json` output (`pnpm exec tsx scripts/init-band.ts p1-pages --bio docs/bio.md --json`): `create_page` with `site_id`, the `main` workstream's id as `branch_id`, `document_path` (the `documentPath` field, exactly as given), `components`, and `root_props` of `{ "title": ..., "description": ... }`. Report each result as it lands. If one fails, stop, show the error, and ask; do not retry blindly, and do not carry on to the rest. Never create a page that was not in the list the person approved.
+**Then the rest**, one at a time, from the `--json` output (the command from step 2 with the same flags, so the pages created are the ones approved: `pnpm exec tsx scripts/init-band.ts p1-pages --bio docs/bio.md --image <public path> --image-alt "<description>" --json`): `create_page` with `site_id`, the `main` workstream's id as `branch_id`, `document_path` (the `documentPath` field, exactly as given), `components`, and `root_props` of `{ "title": ..., "description": ... }`. Report each result as it lands. If one fails, stop, show the error, and ask; do not retry blindly, and do not carry on to the rest. Never create a page that was not in the list the person approved.
+
+**If `create_page` refuses a prop** (for example `Unknown prop "markdown" on "ArticleBlock". Allowed: id, body, kicker.`), the page definition is out of step with the blocks the site has registered. Do not create the rest: stop and report the exact error, the page it was for, and which pages were already created (they stay as drafts). Do not strip or rename the prop yourself to get it through, never edit the page into shape (not with `update_page` or `apply_document_edits`), and never change the registered blocks (no `sync_components`, `register_component` or `update_component`) to widen what is allowed. The fix is in `lib/init/p1-pages.ts`, as a code change the owner reviews; once it has merged, rebuild the list and ask for a fresh yes.
 
 ## Step 6: check and hand over
 
@@ -71,4 +75,4 @@ That pages created on `main` are drafts rests on what CLAUDE.md says, and the P1
 
 | Command | Does |
 |---|---|
-| `p1-pages [--bio <file>] [--json]` | the band's P1 pages from its repo content; refuses until `/init-band` has run and a P1 site is recorded; builds and prints only |
+| `p1-pages [--bio <file>] [--image <public path> [--image-alt <text>]] [--json]` | the band's P1 pages from its repo content (`--bio` the About text, `--image` and `--image-alt` the About photo, a file under `public/`); refuses until `/init-band` has run and a P1 site is recorded; builds and prints only |

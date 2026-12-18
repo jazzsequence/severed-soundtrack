@@ -8,8 +8,10 @@
  * Pure: it reads nothing and creates nothing. The caller loads the repo (readRepoContent) and the skill sends the result to P1, only
  * after the person has said yes to the exact list. Page ids are left out (P1 assigns them).
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
+
+import { micromark } from "micromark";
 
 import type { Feature } from "../band/config";
 
@@ -34,6 +36,11 @@ export type P1PageInput = {
   pressArticle: string;
   /** The band's biography as Markdown. Absent: the page carries the band description alone, and says so. */
   bio?: string;
+  /**
+   * The About page's picture: a file under public/, named by its public path, and what it shows (for screen readers). Absent: the template's
+   * placeholder portrait. A picture with no description is built with an empty one and the page says it is still the person's to write.
+   */
+  image?: { src: string; alt?: string };
   /** The designed pages that do not depend on the band's content: home, albums, lyrics, privacy. */
   fixtures: Record<"home" | "albums" | "lyrics" | "privacy", PageDoc>;
 };
@@ -50,8 +57,21 @@ export type P1PageSpec = {
   notes: string[];
 };
 
-const withoutId = (blocks: Block[]): Block[] =>
-  blocks.map(({ type, props }) => ({ type, props: Object.fromEntries(Object.entries(props).filter(([k]) => k !== "id")) }));
+/**
+ * The Article block's registered fields are `kicker` and the rich text `body`. The designed pages (content/p1-pages/*.json) and the press
+ * article still hold Markdown in the legacy `markdown` prop, which the block renders but does not register, and P1's `create_page`
+ * refuses a prop the registry does not have ("Unknown prop "markdown" on "ArticleBlock""). So the Markdown goes out as the HTML the block's
+ * own `resolveData` would make from it (the same `micromark` call), unless the page already has a body.
+ */
+function registeredProps(type: string, props: Record<string, unknown>): Record<string, unknown> {
+  const { id: _id, ...rest } = props;
+  if (type !== "ArticleBlock" || typeof rest.markdown !== "string") return rest;
+  const { markdown, ...article } = rest;
+  return article.body ? article : { ...article, body: micromark(markdown) };
+}
+
+/** The blocks as `create_page` takes them: no ids (P1 assigns them) and only props the registry has. */
+const forCreate = (blocks: Block[]): Block[] => blocks.map(({ type, props }) => ({ type, props: registeredProps(type, props) }));
 
 /** The home page without the tour list and the hero's Tour dates button, for a band with no tour section. Shared with /init-band's apply. */
 export function withoutTour(blocks: Block[]): Block[] {
@@ -81,7 +101,7 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
   const featured = albums.find((a) => a.featured) ?? albums[0];
   const pages: P1PageSpec[] = [];
   const add = (route: string, title: string, description: string, components: Block[], notes: string[] = []) =>
-    pages.push({ path: route, documentPath: route === "/" ? "/" : route.slice(1), title, description, components: withoutId(components), notes });
+    pages.push({ path: route, documentPath: route === "/" ? "/" : route.slice(1), title, description, components: forCreate(components), notes });
   const fixture = (key: keyof P1PageInput["fixtures"]) => fixtures[key].content;
 
   // Home: the designed page, with the hero naming the featured album (the code version does the same) and no tour when it is off.
@@ -122,6 +142,7 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
     ]);
   }
 
+  const image = input.image ?? { src: "/images/band-portrait.png", alt: `${band.name}, portrait` };
   add(
     "/about",
     "About",
@@ -130,8 +151,8 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
       {
         type: "ImageTextBlock",
         props: {
-          imageUrl: "/images/band-portrait.png",
-          imageAlt: `${band.name}, portrait`,
+          imageUrl: image.src,
+          imageAlt: image.alt ?? "",
           imageSide: "left",
           kicker: "About",
           title: band.name,
@@ -141,7 +162,10 @@ export function buildP1Pages(input: P1PageInput): P1PageSpec[] {
         },
       },
     ],
-    input.bio ? [] : ["The About page carries only the band description: write the biography and rebuild it, or edit it in P1."],
+    [
+      ...(input.bio ? [] : ["The About page carries only the band description: write the biography and rebuild it, or edit it in P1."]),
+      ...(image.alt === undefined ? ["The About image has no description for screen readers: give --image-alt and rebuild it, or write it in P1."] : []),
+    ],
   );
 
   if (features.press) {
@@ -176,8 +200,22 @@ export function readBioFile(file: string): string {
   }
 }
 
+/**
+ * The About image's public path, or a readable reason it cannot be used. It must be a file under public/ (that is what "/images/x.jpg"
+ * serves), so a mistyped path is caught here and not as a broken picture on the page.
+ */
+export function checkPublicImage(root: string, src: string): string {
+  if (!src.startsWith("/") || src.startsWith("//") || src.split("/").includes("..")) throw new Error(`--image takes a public path such as /images/photo.jpg, not ${src}`);
+  try {
+    if (statSync(path.join(root, "public", src)).isFile()) return src;
+  } catch {
+    // Falls through to the same message as a directory.
+  }
+  throw new Error(`No file at public${src}: put the image in public/ first, then give its public path`);
+}
+
 /** Loads what buildP1Pages needs from a repo checkout. */
-export function readRepoContent(root: string, bio?: string): P1PageInput {
+export function readRepoContent(root: string, bio?: string, image?: { src: string; alt?: string }): P1PageInput {
   const read = (rel: string) => readFileSync(path.join(root, rel), "utf8");
   const json = <T>(rel: string) => JSON.parse(read(rel)) as T;
   const config = json<{ band: P1PageInput["band"]; features: P1PageInput["features"] }>("band.config.json");
@@ -190,6 +228,7 @@ export function readRepoContent(root: string, bio?: string): P1PageInput {
     merch: json<P1PageInput["merch"]>("data/merch.json"),
     pressArticle: read("content/press/article.md"),
     ...(bio !== undefined ? { bio } : {}),
+    ...(image ? { image: { ...image, src: checkPublicImage(root, image.src) } } : {}),
     fixtures: { home: doc("home"), albums: doc("albums"), lyrics: doc("lyrics"), privacy: doc("privacy") },
   };
 }

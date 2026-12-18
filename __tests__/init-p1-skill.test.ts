@@ -72,6 +72,17 @@ describe("the /init-p1-pages skill", () => {
     expect(step5).toContain("`documentPath`");
   });
 
+  it("stops and reports when create_page rejects a prop, and never edits a page or the registry to force it through", () => {
+    const step5 = section("## Step 5", "## Step 6");
+    expect(step5).toContain("refuses a prop");
+    expect(step5).toContain('Unknown prop "markdown" on "ArticleBlock"');
+    expect(step5).toContain("stop and report");
+    expect(step5).toContain("never edit the page");
+    expect(step5).toContain("never change the registered blocks");
+    expect(step5).toContain("`lib/init/p1-pages.ts`");
+    expect(step5.indexOf("refuses a prop")).toBeGreaterThan(step5.indexOf("Then the rest"));
+  });
+
   it("hands over with the pages as drafts and publishing as theirs", () => {
     const step6 = section("## Step 6", "## Quick reference");
     expect(step6).toContain("drafts");
@@ -81,10 +92,26 @@ describe("the /init-p1-pages skill", () => {
 
   it("only documents what the CLI has", () => {
     expect(cli).toContain('case "p1-pages"');
-    for (const flag of ["--bio", "--json"]) {
+    for (const flag of ["--bio", "--image", "--image-alt", "--json"]) {
       expect(skill, flag).toContain(flag);
       expect(cli, flag).toContain(flag.slice(2));
     }
-    expect(skill).toContain("| `p1-pages [--bio <file>] [--json]` |");
+    expect(skill).toContain("| `p1-pages [--bio <file>] [--image <public path> [--image-alt <text>]] [--json]` |");
+  });
+
+  it("asks for the About photo and what it shows alongside the biography, and never invents either", () => {
+    const step1 = section("## Step 1", "## Step 2");
+    expect(step1).toContain("Never invent a biography");
+    expect(step1).toContain("`--image /images/<name>.jpg`");
+    expect(step1).toContain("`--image-alt \"<text>\"`");
+    expect(step1).toContain("`public/`");
+    expect(step1).toContain("deployed");
+    expect(step1).toContain("do not write one yourself");
+    expect(section("## Step 2", "## Step 3")).toContain("--image <public path> --image-alt");
+  });
+
+  it("builds the pages the same way for the list the person approves and for the ones it creates", () => {
+    const step5 = section("## Step 5", "## Step 6");
+    expect(step5).toContain("--bio docs/bio.md --image <public path> --image-alt \"<description>\" --json");
   });
 });
