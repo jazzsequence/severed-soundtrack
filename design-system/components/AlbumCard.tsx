@@ -6,14 +6,15 @@ export type AlbumCardProps = {
   /** Omit for unreleased material. */
   year?: number;
   cover: string;
-  trackCount: number;
+  /** Omit (or pass 0) to show the year alone, for a release whose tracklist is still growing. */
+  trackCount?: number;
   featured?: boolean;
   href?: string;
   /** Heading level for the title; use "h2" when the card sits directly under the page h1. */
   headingLevel?: "h2" | "h3";
 };
 
-export function AlbumCard({ title, year, cover, trackCount, featured, href = "#", headingLevel: Heading = "h3" }: AlbumCardProps) {
+export function AlbumCard({ title, year, cover, trackCount = 0, featured, href = "#", headingLevel: Heading = "h3" }: AlbumCardProps) {
   return (
     <AppLink
       href={href}
