@@ -5,31 +5,31 @@
  */
 @theme {
   /* Surfaces */
-  --color-void: #07050d;
-  --color-surface: #0e0a18;
-  --color-raised: #17112a;
-  --color-line: #2c2250;
+  --color-void: #010804;
+  --color-surface: #021109;
+  --color-raised: #031b10;
+  --color-line: #033d26;
 
   /* Text */
-  --color-text: #f5f0ff;          /* 17.4:1 on surface, 16.3:1 worst case */
-  --color-muted: #b9aed6;         /* 9.3:1 on surface, 8.7:1 worst case */
-  --color-dim: #8f84ad;           /* 5.6:1 on surface, 5.2:1 worst case */
+  --color-text: #eaf5ee;          /* 17.2:1 on surface, 16.0:1 worst case */
+  --color-muted: #a8c6b5;         /* 10.4:1 on surface, 9.7:1 worst case */
+  --color-dim: #7e9e8c;           /* 6.5:1 on surface, 6.1:1 worst case */
 
   /* Accents, by role. accent is the primary (kickers, primary action), accent-2 links and labels,
      accent-3 focus and secondary actions. Components never name a hue. */
-  --color-accent: #ff3fa4;        /* 6.0:1 on surface, 5.6:1 worst case */
-  --color-accent-2: #a98bff;      /* 7.2:1 on surface, 6.8:1 worst case */
-  --color-accent-3: #3ef0ff;      /* 14.0:1 on surface, 13.1:1 worst case */
+  --color-accent: #2fcf8d;        /* 9.5:1 on surface, 8.9:1 worst case */
+  --color-accent-2: #30d5e5;      /* 10.8:1 on surface, 10.0:1 worst case */
+  --color-accent-3: #b7d2ff;      /* 12.5:1 on surface, 11.7:1 worst case */
 
   /* Metal (metallic neutral). metal-mid is the gradient's bright third stop. */
-  --color-metal-hi: #f1effa;      /* 17.1:1 on surface, 16.0:1 worst case */
-  --color-metal-lo: #8d8aa6;      /* 5.8:1 on surface, 5.4:1 worst case */
-  --color-metal-mid: #d9d6ea;     /* 13.7:1 on surface, 12.8:1 worst case */
+  --color-metal-hi: #ebf4ef;      /* 17.2:1 on surface, 16.0:1 worst case */
+  --color-metal-lo: #778c80;      /* 5.3:1 on surface, 5.0:1 worst case */
+  --color-metal-mid: #cddcd3;     /* 13.5:1 on surface, 12.6:1 worst case */
 
   /* Type, by role, from band.config.json. The wordmark and kicker faces are optional; when off, those roles use
      the display face, so components never need to know which was chosen. */
-  --font-display: "Encode Sans Expanded", system-ui, sans-serif;
-  --font-body: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Share Tech Mono", ui-monospace, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, monospace;
   --font-wordmark: var(--font-display);
   --font-kicker: var(--font-display);
 

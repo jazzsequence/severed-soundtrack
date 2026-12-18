@@ -1,7 +1,7 @@
 {
-  "name": "band-site-template",
+  "name": "severed-soundtrack",
   "version": "0.1.0",
-  "description": "A website for a band, real or fictional: Next.js 16 and P1 (Puck) on Pantheon.",
+  "description": "A rock opera, still being written, sung by whoever was in the room.",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,8 +23,8 @@
     "build-storybook": "node scripts/copy-maplibre-worker.mjs && storybook build -o storybook-static"
   },
   "dependencies": {
-    "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@fontsource/encode-sans-expanded": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/share-tech-mono": "^5.3.1",
     "@pantheon-systems/cpub-react-sdk": "^5.2.1",
     "@pantheon-systems/css-client": "^0.25.0",
     "@pantheon-systems/nextjs-cache-handler": "0.14.0",

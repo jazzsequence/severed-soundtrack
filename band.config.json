@@ -1,59 +1,62 @@
 {
   "band": {
-    "name": "Your Band",
-    "tagline": "One line that says what your band sounds like.",
-    "description": "A sentence or two about the band, used for search results and social cards.",
-    "genre": "Genre",
-    "fictional": false,
-    "siteUrl": "https://example.com",
+    "name": "Severed Soundtrack",
+    "tagline": "A rock opera, still being written, sung by whoever was in the room.",
+    "description": "Severed Soundtrack is an out-of-game rock opera for a Mage: the Ascension chronicle set in the 1990s Bay Area. Each track is sung by a character or a narrator, and comes with a note on the moment of play it belongs to.",
+    "genre": "Rock opera: post-punk, industrial, goth, techstep",
+    "fictional": true,
+    "siteUrl": "https://severedsoundtrack.jazzsequence.com",
     "copyrightYear": 2026,
     "social": []
   },
   "features": {
-    "tour": true,
-    "merch": true,
+    "tour": false,
+    "merch": false,
     "lyrics": true,
-    "map": true,
-    "press": true,
-    "pressKit": true
+    "map": false,
+    "press": false,
+    "pressKit": false
   },
   "typography": {
     "display": {
-      "id": "encode-sans-expanded",
-      "family": "Encode Sans Expanded",
-      "category": "sans-serif",
+      "id": "share-tech-mono",
+      "family": "Share Tech Mono",
+      "category": "monospace",
       "variable": false,
-      "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900]
+      "weights": [400]
     },
     "body": {
-      "id": "space-grotesk",
-      "family": "Space Grotesk",
-      "category": "sans-serif",
-      "variable": true,
-      "weights": [300, 400, 500, 600, 700]
+      "id": "ibm-plex-mono",
+      "family": "IBM Plex Mono",
+      "category": "monospace",
+      "variable": false,
+      "weights": [100, 200, 300, 400, 500, 600, 700]
     },
     "wordmark": null,
     "kicker": null
   },
   "setup": {
-    "initialized": false
+    "initialized": true
+  },
+  "hosting": {
+    "pantheonSite": "severed-soundtrack"
   },
   "editorial": {
     "offLimitsFile": "docs/off-limits.md"
   },
   "palette": {
-    "void": "#07050d",
-    "surface": "#0e0a18",
-    "raised": "#17112a",
-    "line": "#2c2250",
-    "text": "#f5f0ff",
-    "muted": "#b9aed6",
-    "dim": "#8f84ad",
-    "accent": "#ff3fa4",
-    "accent-2": "#a98bff",
-    "accent-3": "#3ef0ff",
-    "metal-hi": "#f1effa",
-    "metal-mid": "#d9d6ea",
-    "metal-lo": "#8d8aa6"
+    "void": "#010804",
+    "surface": "#021109",
+    "raised": "#031b10",
+    "line": "#033d26",
+    "text": "#eaf5ee",
+    "muted": "#a8c6b5",
+    "dim": "#7e9e8c",
+    "accent": "#2fcf8d",
+    "accent-2": "#30d5e5",
+    "accent-3": "#b7d2ff",
+    "metal-hi": "#ebf4ef",
+    "metal-mid": "#cddcd3",
+    "metal-lo": "#778c80"
   }
 }

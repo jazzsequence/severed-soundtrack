@@ -3,7 +3,8 @@
  * Self-hosted font files (Fontsource), one import per file the site uses. Import this once from each entry point
  * (Storybook preview and the site layout) rather than from ds.css, so the bundler resolves the font URLs itself.
  */
-import "@fontsource/encode-sans-expanded/600.css";
-import "@fontsource/encode-sans-expanded/700.css";
-import "@fontsource/encode-sans-expanded/800.css";
-import "@fontsource-variable/space-grotesk";
+import "@fontsource/share-tech-mono/400.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource/ibm-plex-mono/700.css";
