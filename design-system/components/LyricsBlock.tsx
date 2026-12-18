@@ -3,7 +3,7 @@ export type LineNote = { romaji: string; english: string };
 /** `notes[i]` belongs to `lines[i]`. A section with no notes renders as plain lines. */
 export type LyricSection = { label: string; lines: string[]; notes?: (LineNote | undefined)[] };
 
-export function LyricsBlock({ title, album, sections }: { title: string; album?: string; sections: LyricSection[] }) {
+export function LyricsBlock({ title, album, voice, sections }: { title: string; album?: string; /** Who sings it; shown under the title. */ voice?: string; sections: LyricSection[] }) {
   const glossed = sections.some((s) => s.notes?.some(Boolean));
   return (
     // Wider when a song has glosses, so the notes have a column beside the lines instead of squeezing them.
@@ -11,6 +11,12 @@ export function LyricsBlock({ title, album, sections }: { title: string; album?:
       <header className="space-y-2">
         {album && <p className="font-kicker text-2xl text-accent">{album}</p>}
         <h1 className="text-metal font-display text-4xl font-extrabold uppercase leading-none tracking-[-0.04em] md:text-5xl">{title}</h1>
+        {voice && (
+          <p className="text-lg text-muted">
+            <span className="mr-2 font-display text-xs uppercase tracking-[0.25em] text-accent-2">Voice</span>
+            {voice}
+          </p>
+        )}
       </header>
       {sections.map((s, i) => (
         <section key={`${i}-${s.label}`} className="space-y-3">

@@ -19,6 +19,7 @@ const COVERAGE: Record<string, Entry> = {
   Hero: { blocks: ["HeroBlock"] },
   LightboxImage: { blocks: ["ImageTextBlock", "ImageGalleryBlock", "MerchGridBlock", "AlbumHeaderBlock", "AlbumSectionBlock"] },
   LyricsBlock: { excluded: "Per-song lyrics pages are one code route that reads Markdown (decided with the owner)." },
+  LyricsList: { blocks: ["LyricsIndexBlock"] }, // also the /lyrics code fallback
   MerchCard: { blocks: ["MerchGridBlock"] },
   PlayerBar: { excluded: "Part of the site layout, so the player follows the visitor across pages." },
   SectionHeading: { blocks: ["PageHeadingBlock", "SectionHeadingBlock", "TourPreviewBlock"] },
