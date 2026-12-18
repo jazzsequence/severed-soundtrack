@@ -24,3 +24,42 @@ describe("LyricsBlock glosses", () => {
     expect(html).toContain("max-w-3xl");
   });
 });
+
+describe("LyricsBlock notes", () => {
+  const sections = [{ label: "Verse", lines: ["one"] }];
+
+  it("renders the notes between the title and the lyrics, whatever the children are", () => {
+    const html = renderToStaticMarkup(
+      <LyricsBlock
+        title="Green Carpet"
+        notes={
+          <>
+            <p>First paragraph.</p>
+            <p>
+              Second with <a href="/handout">a link</a>.
+            </p>
+          </>
+        }
+        sections={sections}
+      />,
+    );
+    expect(html).toContain("<p>First paragraph.</p>");
+    expect(html).toContain('<a href="/handout">a link</a>');
+    expect(html.indexOf("Green Carpet")).toBeLessThan(html.indexOf("First paragraph."));
+    expect(html.indexOf("First paragraph.")).toBeLessThan(html.indexOf("Verse"));
+    expect(html.indexOf("</header>")).toBeGreaterThan(html.indexOf("Second with"));
+  });
+
+  it("accepts plain text and leaves the notes out when there are none", () => {
+    expect(renderToStaticMarkup(<LyricsBlock title="T" notes="Just a line." sections={sections} />)).toContain("Just a line.");
+    for (const notes of [undefined, null, false, ""]) {
+      expect(renderToStaticMarkup(<LyricsBlock title="T" notes={notes} sections={sections} />)).not.toContain("border-accent");
+    }
+  });
+
+  it("keeps the notes at a reading measure on the wide, glossed page", () => {
+    const html = renderToStaticMarkup(<LyricsBlock title="T" notes={<p>n</p>} sections={[{ label: "A", lines: ["x"], notes: [{ romaji: "r", english: "e" }] }]} />);
+    expect(html).toContain("max-w-3xl");
+    expect(html).toMatch(/class="[^"]*max-w-prose[^"]*"><p>n<\/p>/);
+  });
+});
