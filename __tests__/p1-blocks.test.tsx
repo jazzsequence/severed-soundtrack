@@ -8,7 +8,7 @@ import { SiteDataProvider } from "../components/site/site-data";
 import albums from "../data/albums.json";
 import { getCatalog } from "../lib/site/catalog";
 import { getLyrics } from "../lib/site/lyrics";
-import type { SiteData } from "../lib/site/site-data";
+import { toLyricSummary, type SiteData } from "../lib/site/site-data";
 import { shows } from "../lib/site/tour";
 import config from "../puck.config";
 
@@ -20,7 +20,7 @@ const pages = readdirSync(FIXTURES)
 /** Site data from the repo copy only: the real loader asks P1, which cannot run outside a request. */
 async function getSiteData(): Promise<SiteData> {
   const lyrics = await getLyrics();
-  return { albums: await getCatalog(), shows, lyrics: lyrics.map(({ slug, title, album, track }) => ({ slug, title, album, track })) };
+  return { albums: await getCatalog(), shows, lyrics: lyrics.map(toLyricSummary) };
 }
 
 const components = config.components as Record<string, { render: (p: never) => React.ReactElement; defaultProps?: object }>;

@@ -34,8 +34,9 @@ describe("voice", () => {
   it("shows every track's voice in the track list", async () => {
     const tracks = (await getCatalog()).flatMap((a) => a.tracks);
     const html = renderToStaticMarkup(<TrackList tracks={tracks} />);
-    // One voice paragraph per row that has a voice, each after its own title.
-    expect(html.match(/<p class="truncate text-sm text-muted">/g)).toHaveLength(tracks.filter((t) => t.voice).length);
+    // A paragraph for every title, one more for each voice, and the "no audio" label on rows that have none (the test bucket is empty).
+    expect(html.match(/<p[ >]/g)).toHaveLength(tracks.length + tracks.filter((t) => t.voice).length + tracks.filter((t) => !t.hasAudio).length);
+    // And each voice sits after its own title.
     const cold = tracks.find((t) => t.slug === "cold-boot");
     expect(html.indexOf(`>${cold?.voice}<`)).toBeGreaterThan(html.indexOf(`>${cold?.title}<`));
   });
