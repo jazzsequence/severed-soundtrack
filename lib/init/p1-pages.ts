@@ -57,8 +57,8 @@ export type P1PageSpec = {
 };
 
 /**
- * A block whose words used to be Markdown in one prop and are now rich text in another (`LEGACY_MARKDOWN`: the Article's `markdown`) has
- * only the rich text prop registered, and P1's `create_page` refuses a prop the registry does not have ("Unknown prop "markdown" on
+ * A block whose words used to be Markdown in one prop and are now rich text in another (`LEGACY_MARKDOWN`: the Article's `markdown`, the
+ * About text's `body`, which the builder still writes as Markdown) has only the rich text prop registered, and P1's `create_page` refuses a prop the registry does not have ("Unknown prop "markdown" on
  * "ArticleBlock""). The designed pages (content/p1-pages/*.json) and the press article still hold Markdown, so it goes out as the HTML
  * the block's own `resolveData` would make from it (the same `micromark` call), unless the page already has words in the rich text prop.
  */
