@@ -49,8 +49,8 @@ page can only hold one. If a step does not look like this in the editor, `lib/si
 `components/puck/band/song-lyrics-block.tsx` are the reference, and CLAUDE.md ("Song pages") says what is and is not tested.
 
 For each song:
-1. Create a page at `lyrics/<song>`, where `<song>` is the lyrics file's name without `.md` (for example `lyrics/orientation`). Use a
-   path that has never been deleted in P1: creating a page at a deleted path brings the deleted page back and the editor keeps
+1. Create a page at `lyrics/<song>` through the P1 MCP (ask Claude; step 4 says why), where `<song>` is the lyrics file's name without
+   `.md` (for example `lyrics/orientation`). Use a path that has never been deleted in P1: creating a page at a deleted path brings the deleted page back and the editor keeps
    calling it deleted. (That is why the track is `akumukun`, not `akumu-kun`.)
 2. Add the **Song lyrics** block (in the block list under the band's name) and leave its fields as they come: `{{ lyric.title }}`,
    `{{ lyric.voice }}`, `{{ lyric.albumTitle }}` and `{{ lyric.sections }}` fill in the title, who sings it, the album and the
@@ -58,15 +58,16 @@ For each song:
    title is the page's h1, so do not add a Page heading. The breadcrumb above the page links back to the lyrics list.
 3. Type the note in the block's **Moment in the game** field, right on the page. Bold, italic, links and lists work; there are no
    headings, because the title is the heading. A song with no note shows no note box.
-4. Give the page its own song as its saved preview song: `slug` set to `<song>`. It is stored on the page, and a page made through the
-   P1 MCP gets it when it is created. How to set it from the editor on a song page is not known: the editor's "previewing with"
-   control, which is what normally writes it, only appears on route-template pages.
+4. The page's own song is saved with it (`slug` set to `<song>`). The public page always shows the right song, because the address
+   names it; this is only for the editor, where without it the preview shows whichever song `?slug=` names (see below). The editor
+   has no control for it on a song page (the "previewing with" control that normally writes it only appears on route-template pages),
+   so it is set when the page is created through the P1 MCP. A page made by hand in the editor does not have it.
 5. Publish. Until then the code version shows. Publishing a song's page from the editor, opened on the address visitors use,
    refreshes that song at once; a change made any other way shows within a day.
 
 **Watch the editor's address bar.** The editor takes the song to show from `?slug=` in its own address. If `?slug=progress-bar`
-is left there (the preview control puts it there, and it stays when you switch pages), every song page without a saved preview song
-shows that song's lyrics in the editor. The public site is not affected. If a page shows the wrong song in the editor, remove
+is there (left from an earlier preview on a route-template page, which writes it and keeps it when you switch pages, or typed), every
+song page without a saved preview song shows that song's lyrics in the editor. The public site is not affected. If a page shows the wrong song in the editor, remove
 `?slug=...` from the address.
 
 ## In this repo
