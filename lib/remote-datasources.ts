@@ -123,6 +123,50 @@ export const REMOTE_DATASOURCE_REGISTRY: RemoteDatasourceDefinition[] = [
     ],
   },
   {
+    id: "lyric",
+    label: "Song lyrics",
+    description:
+      "One song from the repo's lyric files (`content/lyrics/<slug>.md`) plus its voice from the track list. For a route template at `/lyrics/:slug`; reads the repo, no network.",
+    resolution:
+      "The slug is the route param `:slug` (a template at `/lyrics/:slug`; the editor's preview value for `slug` fills it while editing). If that is absent, the saved preview param `slug`, then `?slug=`. Only lowercase letters, digits and hyphens are accepted. An unknown or malformed slug, or the lyrics section being switched off, gives no data, so every binding is empty.",
+    fields: [
+      { path: "slug", description: "Song slug, as in the URL." },
+      {
+        path: "title",
+        description:
+          "Song title from the lyric file's `title` (may be in another script). Bind the page title here and an editor can still change it on the page.",
+      },
+      { path: "album", description: "Album slug, from the lyric file, else the track list." },
+      { path: "albumTitle", description: "Album title, from the track list." },
+      { path: "track", description: "Track number, from the lyric file, else the track list." },
+      {
+        path: "voice",
+        description:
+          "Who sings it: the character or narrator, from the track list. Absent when the track has none.",
+      },
+      {
+        path: "sections",
+        description:
+          "Array of `{ label, lines, notes? }` sections as written. In an Array field, set value to `{{ lyric.sections }}` to hydrate cards/rows.",
+      },
+      {
+        path: "sections[].label",
+        description: "Section label (`Verse 1`, `Chorus`, ...). Empty when the lyrics start before any heading.",
+      },
+      { path: "sections[].lines", description: "The section's lyric lines, text only (a gloss is not part of a line)." },
+      {
+        path: "sections[].notes",
+        description:
+          "Only on a section with at least one gloss. `notes[i]` belongs to `lines[i]`: `{ romaji, english }` for a gloss written `{romaji | English}`, `null` for a line without one.",
+      },
+      {
+        path: "text",
+        description:
+          "All the lyrics as plain text: each section's label on its own line, then its lines, a blank line between sections. No glosses.",
+      },
+    ],
+  },
+  {
     id: "article_list",
     label: "Articles list",
     description:
