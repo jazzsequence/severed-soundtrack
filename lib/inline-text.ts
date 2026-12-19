@@ -27,8 +27,9 @@ export const plainText = (value: unknown): string => (typeof value === "string" 
 /**
  * A prop that shows words from elsewhere (the catalog) when it is blank. Blank means no words, so a typed space does not hide them.
  *  - On the public page the prop is the string: it is returned, or `fallback` when it has no words.
- *  - In the editor it is the editable element. While it has no words it shows `fallback` as its placeholder, so the page shows what
- *    a visitor sees, in the placeholder's look, and a click types over it; clearing it again goes back to the fallback. The words
+ *  - In the editor it is the editable element. While it is empty it shows `fallback` as its placeholder, so the page shows what
+ *    a visitor sees, in the placeholder's look, and a click types over it; clearing it again goes back to the fallback. (Puck draws a
+ *    placeholder with CSS `:empty`, so a field holding only spaces shows blank on the canvas, while the public page shows the fallback.) The words
  *    of the element are its `value` prop (what Puck's `InlineTextField` is given), so a Puck change to that is a placeholder that
  *    reads as the field's own and nothing worse.
  * Nothing is written to the page's data for the fallback: a page keeps following the catalog until someone types over it.
