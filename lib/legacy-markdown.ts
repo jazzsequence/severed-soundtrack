@@ -11,6 +11,7 @@ import { richtextIsBlank } from "./richtext-html";
  */
 export const LEGACY_MARKDOWN: Record<string, { from: string; to: string }> = {
   ArticleBlock: { from: "markdown", to: "body" },
+  ImageTextBlock: { from: "body", to: "text" },
 };
 
 /**
