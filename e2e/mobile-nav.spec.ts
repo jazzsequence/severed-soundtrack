@@ -17,7 +17,7 @@ test.describe("below 1024px: hamburger menu", () => {
     await menuButton(page).click();
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
     await expect(nav(page)).toBeVisible();
-    for (const name of ["Listen", "Albums", "Bio", ...when("tour", "Tour"), ...when("lyrics", "Lyrics"), ...when("press", "Press"), ...when("merch", "Merch")]) {
+    for (const name of ["Listen", "Albums", "About", ...when("tour", "Tour"), ...when("lyrics", "Lyrics"), ...when("press", "Press"), ...when("merch", "Merch")]) {
       await expect(nav(page).getByRole("link", { name })).toBeVisible();
     }
   });

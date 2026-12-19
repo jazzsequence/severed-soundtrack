@@ -13,7 +13,7 @@ export const navLinks = [
   ["Albums", "/albums", true],
   ["Lyrics", "/lyrics", features.lyrics],
   ["Press", "/press", features.press],
-  ["Bio", "/bio", true],
+  ["About", "/bio", true],
   ["Merch", "/merch", features.merch],
 ] as const;
 

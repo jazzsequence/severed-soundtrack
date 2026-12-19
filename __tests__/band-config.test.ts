@@ -124,7 +124,7 @@ describe("features switch sections off", () => {
       return { ...actual, features: { tour: false, merch: false, lyrics: false, map: false, press: false, pressKit: false } };
     });
     const { navLinks } = await import("../design-system/components/SiteHeader");
-    expect(navLinks.filter(([, , on]) => on).map(([label]) => label)).toEqual(["Listen", "Albums", "Bio"]);
+    expect(navLinks.filter(([, , on]) => on).map(([label]) => label)).toEqual(["Listen", "Albums", "About"]);
 
     const sitemap = (await import("../app/sitemap")).default;
     const urls = (await sitemap()).map((e) => new URL(e.url).pathname);
