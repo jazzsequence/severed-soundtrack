@@ -46,6 +46,26 @@ describe.each(FILES)("%s", (file) => {
   });
 });
 
+// Several merges to main in a few minutes queue Pantheon deploys to dev: the check for the first commit saw the deploy
+// still WORKING after 10 minutes and failed, as did the checks for the commits behind it. Only the newest commit's
+// result matters, so a newer run cancels an older one (a cancelled run is not a failure and sends no report), and
+// the wait gets long enough for a queued deploy.
+describe.each(FILES)("%s under a burst of pushes", (file) => {
+  const text = readFileSync(file, "utf8");
+
+  it("cancels a superseded run instead of letting it fail", () => {
+    expect(text).toMatch(/\nconcurrency:\n {2}group: test-deployed-site-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: true\n/);
+  });
+
+  it("waits longer than the action's 10 minute default, inside a job limit that leaves room for the accessibility check", () => {
+    const wait = /uses: jazzsequence\/pantheon-wait-for-build@v2\n\s+with:[\s\S]*?timeout-minutes: (\d+)/.exec(text);
+    expect(wait, "the wait step sets timeout-minutes").not.toBeNull();
+    const job = /\n {4}timeout-minutes: (\d+)\n/.exec(text);
+    expect(Number(wait![1])).toBeGreaterThanOrEqual(20);
+    expect(Number(job![1])).toBeGreaterThanOrEqual(Number(wait![1]) + 10);
+  });
+});
+
 describe("the active workflow and the example stay in step", () => {
   it("differ only in the header comment and the Pantheon site name", () => {
     const body = (f: string) => {
