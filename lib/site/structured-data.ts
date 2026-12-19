@@ -16,6 +16,7 @@ export function albumData(album: CatalogAlbum, pagePath: string) {
     description: album.blurb,
     byArtist: artistNode,
     ...(album.year ? { datePublished: String(album.year), albumReleaseType: RELEASE_TYPE[album.kind] ?? "AlbumRelease" } : {}),
+    numTracks: album.tracks.length,
     track: album.tracks.map((t) => ({
       "@type": "MusicRecording",
       position: t.number,

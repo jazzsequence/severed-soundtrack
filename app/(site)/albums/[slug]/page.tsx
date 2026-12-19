@@ -7,6 +7,7 @@ import { ButtonLink } from "../../../../design-system/components/Button";
 import { albums, getAlbum, getCatalog } from "../../../../lib/site/catalog";
 import { Breadcrumbs } from "../../../../components/site/breadcrumbs";
 import { JsonLd } from "../../../../components/site/json-ld";
+import { albumMetaLine } from "../../../../lib/site/album-meta";
 import { albumData } from "../../../../lib/site/structured-data";
 import { LightboxImage } from "../../../../design-system/components/LightboxImage";
 import { P1Page } from "../../../../components/site/p1-page";
@@ -43,8 +44,7 @@ async function AlbumFallback({ params }: Props) {
           </h1>
           <p className="max-w-xl text-lg text-muted">{album.blurb}</p>
           <p className="text-sm text-dim">
-            {/* Never a song count: the tracklist grows until the campaign ends. */}
-            {[released ? album.year : "", album.tracks.length > 0 ? "" : "No recordings yet"].filter(Boolean).join(" · ")}
+            {albumMetaLine(album)}
           </p>
           <ButtonLink href="/albums" variant="outline">All albums</ButtonLink>
         </div>
