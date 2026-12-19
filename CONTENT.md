@@ -14,7 +14,7 @@ Sign in at `/p1` and edit these pages in the visual editor. Changes go live when
 | `/listen` | The intro. The albums and their songs come from the catalog, and so does the text under each album until you type your own over it on the page | Page heading, Album with tracks |
 | `/albums`, `/albums/<album>` | Headings and text around each album, typed on the page. Cover, year and songs come from the catalog, and so does the text under the album's title until you type your own over it there (clear it to go back; search results and link previews keep using the catalog's text) | Album header, Track list, Album grid, Image gallery |
 | `/lyrics` | The intro. The list comes from the lyrics files | Page heading, Lyrics index |
-| `/lyrics/<song>` | One template for every song, or a page for a single song with a note of its own above the lyrics (see "Song pages" below). The words stay in the lyrics files | Song lyrics |
+| `/lyrics/<song>` | A page for each song: the title, who sings it and the lyrics fill in from the lyrics files, and you type the song's note above them (see "Song pages" below) | Song lyrics |
 | `/press`, `/privacy` | The text, written right on the page (rich text: select text for the toolbar, which has Add link, Remove link and Clear formatting; typing `[words](https://…)` also makes a link). Pages made as Markdown keep rendering until text goes in the Article's Text field | Article |
 | `/press/kit` | The press kit: one-liner, bios, quick facts, the band, photos and the download link. It exists only in P1; turning `features.pressKit` off removes its sitemap and `llms.txt` entries and its footer link, not the page | Page heading, Image gallery (Columns 1 for the wide lead photo, 3 for the grid; Vertical alignment sets where shorter pictures sit in a row), Article |
 | `/about` | About text and photo (`/bio` redirects here). Click the label, title, text and button label right on the page and type; the text takes bold, italic, links and lists, no headings (the title is the heading). The photo, its description, its side, the title's heading level and the button's link are in the side panel (the button shows once its link is set there). A page made when the text was Markdown keeps rendering, and its words move into the Text field when it is opened in the editor | Image and text |
@@ -43,31 +43,31 @@ Notes:
 
 ### Song pages
 
-Until a page exists in P1 for `/lyrics/<song>`, every song uses the code version: its title, who sings it and the lyrics from
-`content/lyrics/<song>.md`. Two kinds of P1 page replace it. **None of this has been tried on the live P1 site yet** (it has no
-template for it so far): if a step does not look like this in the editor, `lib/site/lyric-page.ts` and
-`components/puck/band/song-lyrics-block.tsx` are the reference, and CLAUDE.md ("Lyric template") says what is and is not tested.
+A song with no page in P1 shows the code version: its title, who sings it and the lyrics from `content/lyrics/<song>.md`, with no note.
+Each song gets a page of its own, not one shared page, because the note ("moment in the game") is different for every song and a shared
+page can only hold one. If a step does not look like this in the editor, `lib/site/lyric-page.ts` and
+`components/puck/band/song-lyrics-block.tsx` are the reference, and CLAUDE.md ("Song pages") says what is and is not tested.
 
-**One template for every song**
-1. In the editor create a page whose route is `/lyrics` and whose slug is `/:slug`. The part after the colon names the parameter
-   and must be exactly `slug`: the `lyric` datasource looks for that name.
-2. Choose the `lyric` datasource for the page if the editor asks which data it uses.
-3. Add the **Song lyrics** block (in the block list under the band's name). Leave its fields as they come: `{{ lyric.title }}`,
+For each song:
+1. Create a page at `lyrics/<song>`, where `<song>` is the lyrics file's name without `.md` (for example `lyrics/orientation`). Use a
+   path that has never been deleted in P1: creating a page at a deleted path brings the deleted page back and the editor keeps
+   calling it deleted. (That is why the track is `akumukun`, not `akumu-kun`.)
+2. Add the **Song lyrics** block (in the block list under the band's name) and leave its fields as they come: `{{ lyric.title }}`,
    `{{ lyric.voice }}`, `{{ lyric.albumTitle }}` and `{{ lyric.sections }}` fill in the title, who sings it, the album and the
-   lyrics. Keep `{{ lyric.sections }}` as the whole Lyrics field: it is one binding for the whole song, not one per line.
-4. Publish. Every song that has a lyrics file uses this page, a new song as soon as its file is deployed. An address with no
-   lyrics file is still a 404.
+   lyrics. Keep `{{ lyric.sections }}` as the whole Lyrics field: it is one binding for the whole song, not one per line. The block's
+   title is the page's h1, so do not add a Page heading. The breadcrumb above the page links back to the lyrics list.
+3. Type the note in the block's **Moment in the game** field, right on the page. Bold, italic, links and lists work; there are no
+   headings, because the title is the heading. A song with no note shows no note box.
+4. Give the page its own song as its saved preview song: `slug` set to `<song>`. It is stored on the page, and a page made through the
+   P1 MCP gets it when it is created. How to set it from the editor on a song page is not known: the editor's "previewing with"
+   control, which is what normally writes it, only appears on route-template pages.
+5. Publish. Until then the code version shows. Publishing a song's page from the editor, opened on the address visitors use,
+   refreshes that song at once; a change made any other way shows within a day.
 
-The block's title is the page's h1, so do not add a Page heading. The breadcrumb above the page links back to the lyrics list.
-
-**A note on a single song** (the "moment in the game")
-1. Create a page at `/lyrics/<song>`, where `<song>` is the lyrics file's name without `.md` (for example `/lyrics/orientation`), and
-   put the same Song lyrics block on it with its fields as they come.
-2. Type the note in the block's **Moment in the game** field, right on the page. Bold, italic, links and lists work; there are no
-   headings, because the title is the heading.
-3. Publish. That song uses this page instead of the template and every other song is unchanged. A song with no note shows no note box.
-
-Publishing is what makes either go live; until then the code version shows. Publishing a page for a single song from the editor, opened on the address visitors use, refreshes that song at once; a change made any other way, or to the template, shows within a day.
+**Watch the editor's address bar.** The editor takes the song to show from `?slug=` in its own address. If `?slug=progress-bar`
+is left there (the preview control puts it there, and it stays when you switch pages), every song page without a saved preview song
+shows that song's lyrics in the editor. The public site is not affected. If a page shows the wrong song in the editor, remove
+`?slug=...` from the address.
 
 ## In this repo
 
