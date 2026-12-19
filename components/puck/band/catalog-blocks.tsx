@@ -8,6 +8,7 @@ import { TourDateRow } from "../../../design-system/components/TourDateRow";
 import albumsData from "../../../data/albums.json";
 import { useSiteData } from "../../site/site-data";
 import { TrackList } from "../../site/track-list";
+import { albumMetaLine } from "../../../lib/site/album-meta";
 import { lyricsGroups } from "../../../lib/site/lyrics-index";
 import { dateParts, showId } from "../../../lib/site/tour";
 import { toActions } from "./content-blocks";
@@ -42,7 +43,7 @@ function AlbumGrid({ headingLevel, includeUnreleased }: { headingLevel?: "h2" | 
             title={a.title}
             year={a.year}
             cover={a.cover}
-            trackCount={0} // no track count on public pages: the tracklist grows (AlbumCard shows one when > 0)
+            trackCount={a.tracks.length}
             featured={a.featured}
             headingLevel={headingLevel === "h3" ? "h3" : "h2"}
             href={albumHref(a)}
@@ -94,9 +95,7 @@ function AlbumHeader({ albumSlug, kicker, meta, actions }: { albumSlug?: string;
           <h1 className="text-metal font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-[-0.04em] md:text-7xl">{album.title}</h1>
           <p className="max-w-xl text-lg text-muted">{album.blurb}</p>
           <p className="text-sm text-dim">
-            {meta ||
-              // Never a song count: the tracklist grows until the campaign ends.
-              [released ? album.year : "", album.tracks.length > 0 ? "" : "No recordings yet"].filter(Boolean).join(" · ")}
+            {meta || albumMetaLine(album)}
           </p>
           {buttons.length > 0 && (
             <div className="flex flex-wrap gap-3">

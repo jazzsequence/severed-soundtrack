@@ -6,6 +6,9 @@ const config = JSON.parse(readFileSync("band.config.json", "utf8")) as {
   features: Record<"tour" | "merch" | "lyrics" | "map" | "press" | "pressKit", boolean>;
 };
 
+/** The catalog as data/albums.json has it, so a spec can check what the site shows against it instead of pinning a number. */
+export const albums = JSON.parse(readFileSync("data/albums.json", "utf8")) as { slug: string; title: string; tracks: unknown[] }[];
+
 export const band = config.band;
 export const features = config.features;
 

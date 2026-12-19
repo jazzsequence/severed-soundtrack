@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { band, features, when } from "./helpers/config";
+import { albums, band, features, when } from "./helpers/config";
 
 /** Pages that render in a normal session; /ticket needs query parameters. */
 const pages = [
@@ -112,14 +112,28 @@ test.describe("page metadata", () => {
     });
   }
 
-  test("no page states how many songs there are", async ({ page }) => {
-    // The tracklist grows until the campaign ends, so a count would be wrong by the next song.
-    for (const route of ["/", "/albums", "/albums/severed", "/listen"]) {
+  test("an album's song count on its page and in its structured data matches data/albums.json", async ({ page }) => {
+    // Counts are computed from the data, never typed, so they cannot go stale; this fails if one ever disagrees with it.
+    for (const album of albums) {
+      await page.goto(`/albums/${album.slug}`);
+      // Anchored on a space or the start so that "1 song" is not satisfied by "31 songs".
+      const expected = album.tracks.length > 0 ? `${album.tracks.length} ${album.tracks.length === 1 ? "song" : "songs"}` : "No recordings yet";
+      await expect(page.locator("h1 ~ p").filter({ hasText: new RegExp(`(^|\\s)${expected}$`) }), `${album.slug} header`).toHaveCount(1);
+      const nodes = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
+      expect(nodes.find((n) => n["@type"] === "MusicAlbum")?.numTracks, `${album.slug} numTracks`).toBe(album.tracks.length);
+    }
+  });
+
+  test("an album card's track count on the home page and the albums page matches data/albums.json", async ({ page }) => {
+    for (const route of ["/", "/albums"]) {
       await page.goto(route);
-      const text = await page.locator("body").innerText();
-      expect(text, route).not.toMatch(/\b\d+\s+(songs?|tracks?)\b/i);
-      for (const block of await page.locator('script[type="application/ld+json"]').allTextContents()) {
-        expect(block, `${route} JSON-LD`).not.toContain("numTracks");
+      for (const album of albums) {
+        // The card is the link to the album that carries its cover; other links to the same page are plain text or buttons.
+        const card = page.locator(`a[href="/albums/${album.slug}"]`).filter({ has: page.locator("img") }).first();
+        const n = album.tracks.length;
+        // Anchored on a space or the start so that "1 track" is not satisfied by "31 tracks".
+        if (n > 0) await expect(card, `${album.slug} card on ${route}`).toHaveText(new RegExp(`(^|\\s)${n} ${n === 1 ? "track" : "tracks"}$`));
+        else await expect(card, `${album.slug} card on ${route}`).not.toHaveText(/\d+ tracks?$/);
       }
     }
   });
@@ -129,7 +143,7 @@ test.describe("page metadata", () => {
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     const nodes = blocks.map((b) => JSON.parse(b));
     const album = nodes.find((n) => n["@type"] === "MusicAlbum");
-    expect(album.track.length).toBeGreaterThan(0); // the tracklist grows, so never pin a count
+    expect(album.track.length).toBeGreaterThan(0); // the tracklist grows, so no number is typed here; the count test above reads the data
     expect(nodes.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
   });
 });
