@@ -60,7 +60,7 @@ template for it so far): if a step does not look like this in the editor, `lib/s
 The block's title is the page's h1, so do not add a Page heading. The breadcrumb above the page links back to the lyrics list.
 
 **A note on a single song** (the "moment in the game")
-1. Create a page at `/lyrics/<song>`, where `<song>` is the lyrics file's name without `.md` (for example `/lyrics/akumu-kun`), and
+1. Create a page at `/lyrics/<song>`, where `<song>` is the lyrics file's name without `.md` (for example `/lyrics/orientation`), and
    put the same Song lyrics block on it with its fields as they come.
 2. Type the note in the block's **Moment in the game** field, right on the page. Bold, italic, links and lists work; there are no
    headings, because the title is the heading.
