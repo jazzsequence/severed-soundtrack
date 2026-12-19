@@ -7,7 +7,7 @@ import { RichTextMenu } from "@puckeditor/core";
 import { safeHref } from "./safe-link";
 
 /**
- * The rich text field for long text (the Article block). Puck's own toolbar has no button to add a link or to take one back
+ * The rich text fields edited on the page (the Article block, the About text, a song's note). Puck's own toolbar has no button to add a link or to take one back
  * off, so this one adds three one-click buttons: Add link (select words, press it, type the address), Remove link, and Clear
  * formatting. Typing Markdown, `[words](https://…)`, also becomes a link.
  *
@@ -117,7 +117,7 @@ const ClearIcon = () => (
   </svg>
 );
 
-type MenuVariant = "inline" | "full" | "notes";
+type MenuVariant = "inline" | "full" | "prose";
 
 function Menu({ editor, variant }: { editor: MenuProps["editor"]; variant: MenuVariant }) {
   // Puck re-renders its menu only when its own selector state changes (bold, lists...), not when the selection moves, so
@@ -192,7 +192,7 @@ function Menu({ editor, variant }: { editor: MenuProps["editor"]; variant: MenuV
 
 const InlineMenu = ({ editor }: MenuProps) => <Menu editor={editor} variant="inline" />;
 const FullMenu = ({ editor }: MenuProps) => <Menu editor={editor} variant="full" />;
-const NotesMenu = ({ editor }: MenuProps) => <Menu editor={editor} variant="notes" />;
+const ProseMenu = ({ editor }: MenuProps) => <Menu editor={editor} variant="prose" />;
 
 /** Headings 1 to 3, lists, quotes and links, edited right on the page. */
 export const articleRichtextField: RichtextField = {
@@ -207,16 +207,20 @@ export const articleRichtextField: RichtextField = {
 };
 
 /**
- * Short notes under a song's title (the "moment in the game" text). Bold, italic, links and lists, and nothing that makes a
- * heading or a quote: the page's h1 is the title, so a heading typed into a note would be a second one. The extensions are
- * switched off as well as the buttons hidden, so pasted headings and quotes are dropped rather than rendered.
+ * Prose edited right on the page that is not a document of its own: bold, italic, links and lists, and nothing that makes a
+ * heading or a quote, because the page's h1 is the title, so a heading typed into it would be a second one. The extensions are
+ * switched off as well as the buttons hidden, so pasted headings and quotes are dropped rather than rendered. Used for the
+ * About text and for the note under a song's title; each block gives its own label and height.
  */
-export const notesRichtextField: RichtextField = {
+export const createProseRichtextField = (label: string, initialHeight: number): RichtextField => ({
   type: "richtext",
-  label: "Moment in the game",
+  label,
   contentEditable: true,
-  initialHeight: 160,
+  initialHeight,
   options: { textAlign: false, heading: false, blockquote: false, codeBlock: false, code: false, horizontalRule: false, link: { openOnClick: false } },
-  renderMenu: NotesMenu,
-  renderInlineMenu: NotesMenu,
-};
+  renderMenu: ProseMenu,
+  renderInlineMenu: ProseMenu,
+});
+
+/** Short notes under a song's title (the "moment in the game" text). */
+export const notesRichtextField = createProseRichtextField("Moment in the game", 160);
