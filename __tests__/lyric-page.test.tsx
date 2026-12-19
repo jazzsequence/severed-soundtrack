@@ -3,7 +3,7 @@ import { Render, type Data } from "@puckeditor/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sdk = vi.hoisted(() => ({ loadPublishedPage: vi.fn(), loadRouteTemplateKeys: vi.fn() }));
+const sdk = vi.hoisted(() => ({ loadPublishedPage: vi.fn() }));
 vi.mock("@pantheon-systems/p1-next-sdk/server", () => sdk);
 // REMOTE_DATASOURCE_FETCHERS pulls in the Content Publisher fetchers, which import this.
 vi.mock("@pantheon-systems/cpub-react-sdk/server", () => ({
@@ -25,8 +25,9 @@ initializeStores({
 });
 
 const song = { type: "SongLyricsBlock", props: { id: "song", ...songLyricsBlock.defaultProps } };
-const template = { root: { props: { title: "{{ lyric.title }}" } }, content: [song], zones: {} } as unknown as Data;
-const override = {
+// A song's page as the owner creates it: the block as it comes, every binding in place, no note typed yet.
+const bound = { root: { props: { title: "{{ lyric.title }}" } }, content: [song], zones: {} } as unknown as Data;
+const withNote = {
   root: { props: { title: "{{ lyric.title }}" } },
   content: [{ ...song, props: { ...song.props, notes: "<p>The night the lights went out.</p>" } }],
   zones: {},
@@ -44,7 +45,6 @@ beforeEach(() => {
   vi.stubEnv("CSS_API_KEY", "a-real-looking-key");
   vi.stubEnv("NEXT_PUBLIC_CSS_SITE_ID", "11111111-2222-4333-8444-555555555555");
   sdk.loadPublishedPage.mockReset();
-  sdk.loadRouteTemplateKeys.mockReset().mockResolvedValue(["/lyrics/:slug"]);
   network = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network in this test"));
 });
 
@@ -54,15 +54,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("a song that has a /lyrics/:slug route template", () => {
-  beforeEach(() => ok(template));
+describe("a song with a page of its own in P1, as the block comes", () => {
+  beforeEach(() => ok(bound));
 
   it("asks P1 for the page at the song's own address", async () => {
     await loadLyricPage("green-carpet");
     expect(sdk.loadPublishedPage).toHaveBeenCalledExactlyOnceWith("/lyrics/green-carpet");
   });
 
-  it("returns the song from the repo and the template with its bindings filled in from that song", async () => {
+  it("returns the song from the repo and the page with its bindings filled in from that song", async () => {
     const page = await loadLyricPage("green-carpet");
     expect(page?.lyric.slug).toBe("green-carpet");
     const props = blockProps(page!.doc);
@@ -71,13 +71,13 @@ describe("a song that has a /lyrics/:slug route template", () => {
     expect((page!.doc!.root as { props: { title: string } }).props.title).toBe("Green Carpet");
   });
 
-  it("gives a different song its own words from the same template", async () => {
+  it("fills in whichever song the route asks for", async () => {
     expect(blockProps((await loadLyricPage("orientation"))!.doc).title).toBe("Orientation");
   });
 
   it("does not change the document P1 returned", async () => {
     await loadLyricPage("green-carpet");
-    expect(blockProps(template).title).toBe("{{ lyric.title }}");
+    expect(blockProps(bound).title).toBe("{{ lyric.title }}");
   });
 
   it("makes no request of its own: the song comes from the repo", async () => {
@@ -95,23 +95,15 @@ describe("a song that has a /lyrics/:slug route template", () => {
   });
 });
 
-describe("a page written for one song (an override)", () => {
-  it("keeps the notes typed on it and fills the rest in from that song, with a route template present", async () => {
-    ok(override);
+describe("a song's page with a note typed on it", () => {
+  it("keeps the note and fills the rest in from that song", async () => {
+    ok(withNote);
     const page = await loadLyricPage("orientation");
     expect(blockProps(page!.doc)).toMatchObject({ title: "Orientation", notes: "<p>The night the lights went out.</p>" });
     expect(blockProps(page!.doc).sections).toEqual((await songData("orientation")).sections);
   });
 
-  it("does the same when there is no route template at all, so no `:slug` is there to match", async () => {
-    sdk.loadRouteTemplateKeys.mockResolvedValue([]);
-    ok(override);
-    const page = await loadLyricPage("orientation");
-    expect(blockProps(page!.doc)).toMatchObject({ title: "Orientation", notes: "<p>The night the lights went out.</p>" });
-    expect(blockProps(page!.doc).sections).toEqual((await songData("orientation")).sections);
-  });
-
-  it("is why the route passes the song as a query param: with no template the SDK's loader has nothing to name it by", async () => {
+  it("is why the route passes the song as a query param: the page's path is concrete, so the SDK's loader has nothing else to name it by", async () => {
     const context = (searchParams?: Record<string, string>) =>
       loadRemoteDatasourceContext({
         pagePath: "/lyrics/orientation",
@@ -126,7 +118,7 @@ describe("a page written for one song (an override)", () => {
   });
 
   it("shows the notes between the title and the lyrics", async () => {
-    ok(override);
+    ok(withNote);
     const out = renderToStaticMarkup(<Render config={config} data={(await loadLyricPage("orientation"))!.doc!} />);
     expect(out).toContain("The night the lights went out.");
     expect(out.indexOf("Orientation</h1>")).toBeLessThan(out.indexOf("The night the lights went out."));
@@ -137,11 +129,12 @@ describe("a page written for one song (an override)", () => {
 describe("a song with no page in P1", () => {
   it("is the repo copy: the song and no document", async () => {
     sdk.loadPublishedPage.mockResolvedValue({ status: "missing" });
+    const fetcher = vi.spyOn(LYRIC_FETCHERS[0], "fetch");
     const page = await loadLyricPage("green-carpet");
     expect(page?.lyric.title).toBe("Green Carpet");
     expect(page?.doc).toBeNull();
-    // Nothing to fill in, so nothing asked of the SDK's loader.
-    expect(sdk.loadRouteTemplateKeys).not.toHaveBeenCalled();
+    // Nothing to fill in, so the fetcher is not run.
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("is the repo copy when P1 cannot be reached", async () => {
@@ -155,27 +148,27 @@ describe("a song with no page in P1", () => {
   });
 
   it("is the repo copy, with a warning, when the page was found but could not be filled in", async () => {
-    ok(template);
-    sdk.loadRouteTemplateKeys.mockRejectedValue(new Error("route templates unavailable"));
+    ok(bound);
+    // The fetcher is the repo's own; a failure while it runs is what the loader has to survive (the real one catches its own errors).
+    vi.spyOn(LYRIC_FETCHERS[0], "fetch").mockRejectedValue(new Error("lyric datasource unavailable"));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const page = await loadLyricPage("green-carpet");
     expect(page?.lyric.title).toBe("Green Carpet");
     expect(page?.doc).toBeNull();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("/lyrics/green-carpet"), "route templates unavailable");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("/lyrics/green-carpet"), "lyric datasource unavailable");
   });
 });
 
 describe("a song the repo does not have", () => {
-  it.each(["no-such-song", "../package", "Green-Carpet", "a/b", ""])("is a 404 for %j, and P1 is not asked, since a route template would match any slug", async (slug) => {
-    ok(template);
+  it.each(["no-such-song", "../package", "Green-Carpet", "a/b", ""])("is a 404 for %j, and P1 is not asked: the repo decides whether a song exists", async (slug) => {
+    ok(bound);
     expect(await loadLyricPage(slug)).toBeNull();
     expect(sdk.loadPublishedPage).not.toHaveBeenCalled();
-    expect(sdk.loadRouteTemplateKeys).not.toHaveBeenCalled();
   });
 
   it("is a 404 for every song while the lyrics section is off, as the rest of its routes are", async () => {
     features.lyrics = false;
-    ok(template);
+    ok(bound);
     expect(await loadLyricPage("green-carpet")).toBeNull();
     expect(sdk.loadPublishedPage).not.toHaveBeenCalled();
   });
@@ -188,12 +181,11 @@ describe("placeholder credentials (CI, the e2e run, local checks)", () => {
     ["no site id", { CSS_API_KEY: "a-real-looking-key", NEXT_PUBLIC_CSS_SITE_ID: "" }],
   ])("render the repo copy and send nothing anywhere: %s", async (_name, env) => {
     for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
-    ok(template);
+    ok(bound);
     const page = await loadLyricPage("green-carpet");
     expect(page?.lyric.title).toBe("Green Carpet");
     expect(page?.doc).toBeNull();
     expect(sdk.loadPublishedPage).not.toHaveBeenCalled();
-    expect(sdk.loadRouteTemplateKeys).not.toHaveBeenCalled();
     expect(network).not.toHaveBeenCalled();
   });
 });

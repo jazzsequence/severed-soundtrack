@@ -61,5 +61,5 @@ async function fetchLyric(params: RemoteDatasourceFetcherParams): Promise<Record
   }
 }
 
-/** Song lyrics for a `/lyrics/:slug` route template. Reads the repo, never the network. */
+/** Song lyrics for a song's page at `/lyrics/<slug>`. Reads the repo, never the network. */
 export const LYRIC_FETCHERS: RemoteDatasourceFetcher[] = [{ id: "lyric", fetch: fetchLyric }];

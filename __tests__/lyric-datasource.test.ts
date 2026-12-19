@@ -62,8 +62,10 @@ describe("the lyric datasource is wired in", () => {
     }
   });
 
-  it("mentions the route param the template must use", () => {
-    expect(REMOTE_DATASOURCE_REGISTRY.find((d) => d.id === "lyric")!.resolution).toContain(":slug");
+  it("says where the song comes from: the saved preview song, then the address", () => {
+    const resolution = REMOTE_DATASOURCE_REGISTRY.find((d) => d.id === "lyric")!.resolution;
+    expect(resolution).toContain("saved preview song");
+    expect(resolution).toContain("?slug=");
   });
 });
 
@@ -211,7 +213,7 @@ describe("lyric fetcher slug precedence", () => {
   });
 });
 
-describe("a /lyrics/:slug route template, through the SDK's own loader", () => {
+describe("a song's page, through the SDK's own loader", () => {
   // The loader also lists editor-defined (HTTP) datasources; an empty, in-memory store stands in for P1's.
   initializeStores({
     remoteDatasourceDefStore: { list: () => [], save: () => {} },
@@ -227,48 +229,63 @@ describe("a /lyrics/:slug route template, through the SDK's own loader", () => {
     zones: {},
   };
 
-  const load = (pagePath: string, builtinFetchers = LYRIC_FETCHERS) =>
+  // No route template keys: a song's page is at a concrete path, so nothing in the path names the song.
+  const load = (opts: { pagePath?: string; searchParams?: Record<string, string>; savedPreviewParams?: Record<string, string> }) =>
     loadRemoteDatasourceContext({
-      pagePath,
-      routeTemplateKeys: ["/lyrics/:slug"],
-      builtinFetchers,
+      pagePath: "/lyrics/green-carpet",
+      builtinFetchers: LYRIC_FETCHERS,
       referencedDatasourceIds: extractReferencedDatasourceIds(page),
+      ...opts,
     });
+  type Resolved = { root: { props: { title: string } }; content: { props: Record<string, unknown> }[] };
 
-  it("fills the template from the song in the URL", async () => {
-    const context = await load("/lyrics/green-carpet");
-    expect(context.urlParams).toEqual({ slug: "green-carpet" });
-    const resolved = (await resolveDataTemplates(page, context)) as unknown as { root: { props: { title: string } }; content: { props: Record<string, unknown> }[] };
+  it("fills the page from the song the query names, which is what the public route passes", async () => {
+    const context = await load({ searchParams: { slug: "green-carpet" } });
+    expect(context.urlParams).toEqual({});
+    const resolved = (await resolveDataTemplates(page, context)) as unknown as Resolved;
     expect(resolved.root.props.title).toBe("Green Carpet");
     expect(resolved.content[0].props).toMatchObject({ text: "Green Carpet", kicker: listed("green-carpet").track.voice });
     expect(resolved.content[1].props.rows).toEqual(asData((await getLyric("green-carpet"))!.sections));
   });
 
-  it("leaves a song the repo does not have empty", async () => {
-    const resolved = (await resolveDataTemplates(page, await load("/lyrics/no-such-song"))) as unknown as { root: { props: { title: string } } };
+  it("names no song from the page's path alone, since nothing there is a route parameter", async () => {
+    const resolved = (await resolveDataTemplates(page, await load({}))) as unknown as Resolved;
     expect(resolved.root.props.title).toBe("");
+  });
+
+  it("leaves a song the repo does not have empty", async () => {
+    const resolved = (await resolveDataTemplates(page, await load({ searchParams: { slug: "no-such-song" } }))) as unknown as Resolved;
+    expect(resolved.root.props.title).toBe("");
+  });
+
+  // The editor sends the editor's address bar query as the page query, and a `?slug=` stays in it when you switch pages.
+  // The page's saved preview song (root.props._editorMeta.previewParams.slug) is what keeps every song page on its own song.
+  it("keeps a page on its saved preview song when the editor's address bar still carries another song's ?slug=", async () => {
+    const context = await load({ pagePath: "/lyrics/orientation", savedPreviewParams: { slug: "orientation" }, searchParams: { slug: "green-carpet" } });
+    expect(((await resolveDataTemplates(page, context)) as unknown as Resolved).root.props.title).toBe("Orientation");
+  });
+
+  it("shows the song the address bar names when the page has no saved preview song, whatever the page's path says", async () => {
+    const context = await load({ pagePath: "/lyrics/orientation", searchParams: { slug: "green-carpet" } });
+    expect(((await resolveDataTemplates(page, context)) as unknown as Resolved).root.props.title).toBe("Green Carpet");
   });
 
   it("is not called for a page that does not bind it", async () => {
     const spy = vi.fn(async () => ({}));
     const context = await loadRemoteDatasourceContext({
       pagePath: "/lyrics/green-carpet",
-      routeTemplateKeys: ["/lyrics/:slug"],
       builtinFetchers: [{ id: "lyric", fetch: spy }],
       referencedDatasourceIds: extractReferencedDatasourceIds({ content: [{ props: { text: "no bindings" } }] }),
     });
     expect(spy).not.toHaveBeenCalled();
-    expect(context).toEqual({ urlParams: { slug: "green-carpet" } });
+    expect(context).toEqual({ urlParams: {} });
   });
 });
 
-describe("what the SDK does with a /lyrics/:slug template before the fetcher runs", () => {
-  const template = { root: { props: { title: "{{ lyric.title }}" } }, content: [{ type: "Heading", props: { id: "h", text: "{{ lyric.title }}" } }], zones: {} };
-  const override = { root: { props: { title: "Written by hand" } }, content: [], zones: {} };
+describe("what the SDK's getPage serves for a song's page", () => {
+  const bound = { root: { props: { title: "{{ lyric.title }}" } }, content: [{ type: "Heading", props: { id: "h", text: "{{ lyric.title }}" } }], zones: {} };
   const stored: Record<string, unknown> = {
-    "/lyrics": { root: { props: { title: "Lyrics" } }, content: [], zones: {} },
-    "/lyrics/:slug": template,
-    "/lyrics/dip": override,
+    "/lyrics/dip": bound,
   };
   initializeStores({
     pageStore: {
@@ -280,17 +297,13 @@ describe("what the SDK does with a /lyrics/:slug template before the fetcher run
     },
   });
 
-  it("serves the template document for a song with no page of its own, bindings still unresolved", async () => {
-    // This is all getP1Page/loadPublishedPage do: they find the template, they do not run the fetcher.
+  it("serves the page at the song's own path, bindings still unresolved", async () => {
+    // This is all getP1Page/loadPublishedPage do: they find the page, they do not run the fetcher.
     // Filling it in is the render step inside createPublishedPage, which the lyric route does not use.
-    expect(await getPage("/lyrics/green-carpet")).toEqual(template);
+    expect(await getPage("/lyrics/dip")).toEqual(bound);
   });
 
-  it("serves a page written for one song instead of the template", async () => {
-    expect(await getPage("/lyrics/dip")).toEqual(override);
-  });
-
-  it("does not take /lyrics itself for the template", async () => {
-    expect(await getPage("/lyrics")).toEqual(stored["/lyrics"]);
+  it("serves nothing for a song with no page of its own, so the route shows its code version", async () => {
+    expect(await getPage("/lyrics/green-carpet")).toBeNull();
   });
 });
