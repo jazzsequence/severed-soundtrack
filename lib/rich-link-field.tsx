@@ -117,7 +117,9 @@ const ClearIcon = () => (
   </svg>
 );
 
-function Menu({ editor, full }: { editor: MenuProps["editor"]; full: boolean }) {
+type MenuVariant = "inline" | "full" | "notes";
+
+function Menu({ editor, variant }: { editor: MenuProps["editor"]; variant: MenuVariant }) {
   // Puck re-renders its menu only when its own selector state changes (bold, lists...), not when the selection moves, so
   // "is there a link here?" would go stale. Follow the editor directly.
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -138,7 +140,7 @@ function Menu({ editor, full }: { editor: MenuProps["editor"]; full: boolean }) 
 
   return (
     <RichTextMenu>
-      {full ? (
+      {variant === "full" ? (
         <RichTextMenu.Group>
           <RichTextMenu.HeadingSelect />
         </RichTextMenu.Group>
@@ -177,19 +179,20 @@ function Menu({ editor, full }: { editor: MenuProps["editor"]; full: boolean }) 
           }}
         />
       </RichTextMenu.Group>
-      {full ? (
+      {variant !== "inline" ? (
         <RichTextMenu.Group>
           <RichTextMenu.BulletList />
           <RichTextMenu.OrderedList />
-          <RichTextMenu.Blockquote />
+          {variant === "full" ? <RichTextMenu.Blockquote /> : null}
         </RichTextMenu.Group>
       ) : null}
     </RichTextMenu>
   );
 }
 
-const InlineMenu = ({ editor }: MenuProps) => <Menu editor={editor} full={false} />;
-const FullMenu = ({ editor }: MenuProps) => <Menu editor={editor} full />;
+const InlineMenu = ({ editor }: MenuProps) => <Menu editor={editor} variant="inline" />;
+const FullMenu = ({ editor }: MenuProps) => <Menu editor={editor} variant="full" />;
+const NotesMenu = ({ editor }: MenuProps) => <Menu editor={editor} variant="notes" />;
 
 /** Headings 1 to 3, lists, quotes and links, edited right on the page. */
 export const articleRichtextField: RichtextField = {
@@ -201,4 +204,19 @@ export const articleRichtextField: RichtextField = {
   options: { textAlign: false, heading: { levels: [1, 2, 3] }, link: { openOnClick: false } },
   renderMenu: FullMenu,
   renderInlineMenu: InlineMenu,
+};
+
+/**
+ * Short notes under a song's title (the "moment in the game" text). Bold, italic, links and lists, and nothing that makes a
+ * heading or a quote: the page's h1 is the title, so a heading typed into a note would be a second one. The extensions are
+ * switched off as well as the buttons hidden, so pasted headings and quotes are dropped rather than rendered.
+ */
+export const notesRichtextField: RichtextField = {
+  type: "richtext",
+  label: "Moment in the game",
+  contentEditable: true,
+  initialHeight: 160,
+  options: { textAlign: false, heading: false, blockquote: false, codeBlock: false, code: false, horizontalRule: false, link: { openOnClick: false } },
+  renderMenu: NotesMenu,
+  renderInlineMenu: NotesMenu,
 };
