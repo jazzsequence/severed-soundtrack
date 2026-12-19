@@ -23,7 +23,7 @@ export const generateMetadata = (): Promise<Metadata> => p1PageMetadata({
   absoluteTitle: true,
 });
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 async function HomeFallback() {
   const shows = await getShows();

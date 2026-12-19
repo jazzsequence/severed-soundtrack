@@ -16,7 +16,7 @@ import { published } from "../../published-pages";
  * Must stay a literal here: Next.js statically analyzes segment-config exports,
  * so a value re-exported from the factory would go undetected.
  */
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const generateStaticParams = published.generateStaticParams;
 export const generateMetadata = published.generateMetadata;
