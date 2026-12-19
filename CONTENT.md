@@ -25,7 +25,7 @@ elsewhere: pick the album from the list and the title, cover, year and songs fol
 and the lyrics files. Add a song there (see "Adding a song" below) and it appears everywhere.
 
 **Not in P1:** the ticket checkout and e-ticket, and the error pages. The per-song lyrics pages (`/lyrics/<song>`) are code
-(`app/(site)/lyrics/[slug]/page.tsx`, reading the Markdown files) until you create a page for them in P1; see "Song pages" below.
+(`app/(site)/lyrics/[slug]/page.tsx`, reading the Markdown files) until a page is created for them in P1; see "Song pages" below.
 
 `content/p1-pages/*.json` holds each page above as designed (the placeholder band's versions). They are tested against the code versions in CI,
 and are the copy to rebuild a page from if one is ever damaged.
@@ -52,7 +52,8 @@ For each song:
 1. Create a page at `lyrics/<song>` through the P1 MCP (ask Claude; step 4 says why), where `<song>` is the lyrics file's name without
    `.md` (for example `lyrics/orientation`). Use a path that has never been deleted in P1: creating a page at a deleted path brings the deleted page back and the editor keeps
    calling it deleted. (That is why the track is `akumukun`, not `akumu-kun`.)
-2. Add the **Song lyrics** block (in the block list under the band's name) and leave its fields as they come: `{{ lyric.title }}`,
+2. The page holds the **Song lyrics** block (already there on a page Claude created; otherwise add it from the block list under the
+   band's name). Leave its fields as they come: `{{ lyric.title }}`,
    `{{ lyric.voice }}`, `{{ lyric.albumTitle }}` and `{{ lyric.sections }}` fill in the title, who sings it, the album and the
    lyrics. Keep `{{ lyric.sections }}` as the whole Lyrics field: it is one binding for the whole song, not one per line. The block's
    title is the page's h1, so do not add a Page heading. The breadcrumb above the page links back to the lyrics list.
@@ -61,7 +62,8 @@ For each song:
 4. The page's own song is saved with it (`slug` set to `<song>`). The public page always shows the right song, because the address
    names it; this is only for the editor, where without it the preview shows whichever song `?slug=` names (see below). The editor
    has no control for it on a song page (the "previewing with" control that normally writes it only appears on route-template pages),
-   so it is set when the page is created through the P1 MCP. A page made by hand in the editor does not have it.
+   so it is set when the page is created through the P1 MCP. A page made by hand in the editor does not have it, so its editor
+   preview follows `?slug=` in the address, and with no `?slug=` the lyrics fields on the canvas are empty.
 5. Publish. Until then the code version shows. Publishing a song's page from the editor, opened on the address visitors use,
    refreshes that song at once; a change made any other way shows within a day.
 
