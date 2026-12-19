@@ -224,3 +224,9 @@ export const createProseRichtextField = (label: string, initialHeight: number): 
 
 /** Short notes under a song's title (the "moment in the game" text). */
 export const notesRichtextField = createProseRichtextField("Moment in the game", 160);
+
+/**
+ * The About text (the Image and text block). A block imports this constant rather than calling `createProseRichtextField`: this
+ * file is a client module, and a function exported from one cannot be called while the server builds the page config.
+ */
+export const aboutTextRichtextField = createProseRichtextField("Text", 240);

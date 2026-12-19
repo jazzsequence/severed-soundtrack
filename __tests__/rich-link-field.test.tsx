@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { articleBlock } from "../components/puck/band/content-blocks";
 import {
+  aboutTextRichtextField,
   addLink,
   articleRichtextField,
   clearFormatting,
@@ -101,6 +102,11 @@ describe("the prose rich text field (the About text, a song's note)", () => {
 
   it("makes no heading, quote or code, so the page keeps the one h1 its title gives it", () => {
     expect(field.options).toMatchObject({ heading: false, blockquote: false, codeBlock: false, code: false, horizontalRule: false });
+  });
+
+  it("has the About text's field ready as a constant, because a block cannot call the factory from this client module", () => {
+    expect(aboutTextRichtextField).toMatchObject({ type: "richtext", label: "Text", initialHeight: 240, contentEditable: true });
+    expect(aboutTextRichtextField.options).toEqual(field.options);
   });
 
   it("is the same field the song note uses, under that block's label", () => {
