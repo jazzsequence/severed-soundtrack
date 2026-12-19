@@ -43,6 +43,9 @@ const routes = {
   catchAll: "app/(site)/[...puckPath]/page.tsx",
 } as const;
 
+const REVALIDATE_EXPORT = /^export const revalidate = (\d+);$/m;
+const ONE_DAY = 86400;
+
 describe("published page routes are shims over the SDK factory", () => {
   it("wires the catch-all route to the factory", async () => {
     const route = await import("../app/(site)/[...puckPath]/page");
@@ -58,9 +61,17 @@ describe("published page routes are shims over the SDK factory", () => {
     "keeps revalidate a literal export in %s",
     (file) => {
       const source = readFileSync(resolve(starterDir, file), "utf-8");
-      expect(source).toMatch(/^export const revalidate = \d+;$/m);
+      expect(source).toMatch(REVALIDATE_EXPORT);
     },
   );
+
+  // A P1 page stays cached for at least a day unless it is edited: publishing from the editor calls revalidatePath for the page, so this
+  // window is only the backstop for a change that did not come through it.
+  it.each(Object.values(routes))("keeps the revalidation window at a day or more in %s", (file) => {
+    const source = readFileSync(resolve(starterDir, file), "utf-8");
+    const seconds = Number(REVALIDATE_EXPORT.exec(source)?.[1]);
+    expect(seconds).toBeGreaterThanOrEqual(ONE_DAY);
+  });
 
   // The pipeline is the SDK's now; a copy growing back here is the regression
   // this guards against.

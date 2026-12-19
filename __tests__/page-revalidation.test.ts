@@ -19,6 +19,14 @@ function pages(dir: string): string[] {
 // served from the edge for a year (measured: `s-maxage=31536000`) until the next deploy.
 const READS_P1 = /\b(getP1Page|getShows|getSiteData|loadPublishedPage|loadLyricPage)\(/;
 
+// The owner's rule: a P1 page stays cached for at least a day unless it has been edited. An edit published from the P1 editor reaches
+// visitors through revalidatePath (the SDK's publish and revalidate routes), so the window is only the backstop for a change that did not
+// come through it; a shorter one just re-renders pages nothing has changed.
+const ONE_DAY = 86400;
+
+// Next reads segment config statically: a value computed or re-exported from elsewhere is ignored, so the export has to be a literal.
+const REVALIDATE_EXPORT = /^export const revalidate = (\d+);$/m;
+
 describe("pages that read P1 content have a revalidation window", () => {
   const readers = pages(site).filter((file) => READS_P1.test(readFileSync(file, "utf-8")));
 
@@ -30,11 +38,14 @@ describe("pages that read P1 content have a revalidation window", () => {
   });
 
   // The test-only fixture route renders on request by design (force-dynamic).
-  it.each(readers.filter((f) => !f.includes("e2e-fixtures")).map((f) => [relative(root, f), f]))(
-    "%s exports revalidate as a literal",
-    (_name, file) => {
-      // Next reads segment config statically: a value computed or re-exported from elsewhere is ignored.
-      expect(readFileSync(file, "utf-8")).toMatch(/^export const revalidate = \d+;$/m);
-    },
-  );
+  const covered = readers.filter((f) => !f.includes("e2e-fixtures")).map((f) => [relative(root, f), f]);
+
+  it.each(covered)("%s exports revalidate as a literal", (_name, file) => {
+    expect(readFileSync(file, "utf-8")).toMatch(REVALIDATE_EXPORT);
+  });
+
+  it.each(covered)("%s revalidates no more often than once a day", (_name, file) => {
+    const seconds = Number(REVALIDATE_EXPORT.exec(readFileSync(file, "utf-8"))?.[1]);
+    expect(seconds).toBeGreaterThanOrEqual(ONE_DAY);
+  });
 });
