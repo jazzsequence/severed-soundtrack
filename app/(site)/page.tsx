@@ -73,7 +73,7 @@ async function HomeFallback() {
                 title={a.title}
                 year={a.year}
                 cover={a.cover}
-                trackCount={0} // no track count on public pages: the tracklist grows (AlbumCard shows one when > 0)
+                trackCount={a.tracks.length}
                 featured={a.featured}
                 href={`/albums/${a.slug}`}
               />

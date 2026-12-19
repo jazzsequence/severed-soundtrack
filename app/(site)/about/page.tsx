@@ -43,7 +43,6 @@ export default async function About() {
           <h1 className="text-metal font-display text-5xl font-extrabold uppercase leading-[0.9] tracking-[-0.04em] md:text-7xl">
             {band.name}
           </h1>
-          {/* No song count here or anywhere: the tracklist grows until the campaign ends. */}
           <div className="space-y-4 text-lg leading-8 text-muted">
             <p>
               {band.name} is an out-of-game rock opera for a Mage: the Ascension chronicle set in the 1990s Bay Area. It is not a real

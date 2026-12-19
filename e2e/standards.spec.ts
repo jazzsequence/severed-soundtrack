@@ -124,6 +124,21 @@ test.describe("page metadata", () => {
     }
   });
 
+  test("an album card's track count on the home page and the albums page matches data/albums.json", async ({ page }) => {
+    for (const route of ["/", "/albums"]) {
+      await page.goto(route);
+      for (const album of albums) {
+        // The card is the link to the album that carries its cover; other links to the same page are plain text or buttons.
+        const card = page.locator(`a[href="/albums/${album.slug}"]`).filter({ has: page.locator("img") }).first();
+        if (route === "/" && (await card.count()) === 0) continue; // the home page shows the featured album only
+        const n = album.tracks.length;
+        // Anchored on a space or the start so that "1 track" is not satisfied by "31 tracks".
+        if (n > 0) await expect(card, `${album.slug} card on ${route}`).toHaveText(new RegExp(`(^|\\s)${n} ${n === 1 ? "track" : "tracks"}$`));
+        else await expect(card, `${album.slug} card on ${route}`).not.toHaveText(/\d+ tracks?$/);
+      }
+    }
+  });
+
   test("structured data parses and album pages describe their tracks", async ({ page }) => {
     await page.goto("/albums/severed");
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
