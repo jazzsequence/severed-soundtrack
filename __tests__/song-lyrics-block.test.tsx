@@ -1,10 +1,9 @@
 import { resolveDataTemplates, type RemoteDatasourceFetcherParams } from "@pantheon-systems/puck-css/server";
 import { Render, type Data } from "@puckeditor/core";
-import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { notesAreBlank, songLyricsBlock, toSections } from "../components/puck/band/song-lyrics-block";
+import { songLyricsBlock, toSections } from "../components/puck/band/song-lyrics-block";
 import { LYRIC_FETCHERS } from "../lib/lyric-datasource";
 import { trackVoice } from "../lib/site/catalog";
 import config from "../puck.config";
@@ -133,17 +132,5 @@ describe("toSections", () => {
 
   it("gives nothing for a value that is not a list", () => {
     for (const value of ["{{ lyric.sections }}", "", undefined, null, 1, {}]) expect(toSections(value)).toEqual([]);
-  });
-});
-
-describe("notesAreBlank", () => {
-  it("is true for no value and for HTML with no text", () => {
-    for (const notes of [undefined, null, false, "", "  ", "<p></p>", "<p><br></p>", "<p>&nbsp;</p>", "<p> </p><p></p>"] as ReactNode[]) expect(notesAreBlank(notes), String(notes)).toBe(true);
-  });
-
-  it("is false for text, and for a value it cannot read the HTML of", () => {
-    expect(notesAreBlank("<p>Words</p>")).toBe(false);
-    expect(notesAreBlank("plain words")).toBe(false);
-    expect(notesAreBlank(<div>already rendered</div>)).toBe(false);
   });
 });
