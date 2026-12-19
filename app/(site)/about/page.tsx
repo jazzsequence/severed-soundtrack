@@ -10,7 +10,7 @@ import { artistData } from "../../../lib/site/structured-data";
 import { LightboxImage } from "../../../design-system/components/LightboxImage";
 import { P1Page } from "../../../components/site/p1-page";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await getP1Page("/about");

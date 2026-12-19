@@ -11,7 +11,7 @@ import { getP1Page } from "../../../lib/site/p1-content";
 import { p1PageMetadata } from "../../../lib/site/p1-metadata";
 
 export const generateMetadata = (): Promise<Metadata> => p1PageMetadata({ title: "Listen", description: "Stream and download every album, EP and unreleased recording.", path: "/listen" });
-export const revalidate = 300;
+export const revalidate = 86400;
 
 async function ListenFallback() {
   const catalog = await getCatalog();
