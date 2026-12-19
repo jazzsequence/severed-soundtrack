@@ -285,7 +285,6 @@ describe("a song's page, through the SDK's own loader", () => {
 describe("what the SDK's getPage serves for a song's page", () => {
   const bound = { root: { props: { title: "{{ lyric.title }}" } }, content: [{ type: "Heading", props: { id: "h", text: "{{ lyric.title }}" } }], zones: {} };
   const stored: Record<string, unknown> = {
-    "/lyrics": { root: { props: { title: "Lyrics" } }, content: [], zones: {} },
     "/lyrics/dip": bound,
   };
   initializeStores({

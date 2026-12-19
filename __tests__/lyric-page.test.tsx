@@ -129,11 +129,12 @@ describe("a song's page with a note typed on it", () => {
 describe("a song with no page in P1", () => {
   it("is the repo copy: the song and no document", async () => {
     sdk.loadPublishedPage.mockResolvedValue({ status: "missing" });
+    const fetcher = vi.spyOn(LYRIC_FETCHERS[0], "fetch");
     const page = await loadLyricPage("green-carpet");
     expect(page?.lyric.title).toBe("Green Carpet");
     expect(page?.doc).toBeNull();
-    // Nothing to fill in, so nothing asked of the SDK's loader.
-    expect(network).not.toHaveBeenCalled();
+    // Nothing to fill in, so the fetcher is not run.
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("is the repo copy when P1 cannot be reached", async () => {

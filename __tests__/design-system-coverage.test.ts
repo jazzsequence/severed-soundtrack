@@ -18,7 +18,7 @@ const COVERAGE: Record<string, Entry> = {
   Button: { blocks: ["HeroBlock", "ButtonRowBlock", "AlbumHeaderBlock", "TourPreviewBlock", "ImageTextBlock"] },
   Hero: { blocks: ["HeroBlock"] },
   LightboxImage: { blocks: ["ImageTextBlock", "ImageGalleryBlock", "MerchGridBlock", "AlbumHeaderBlock", "AlbumSectionBlock"] },
-  LyricsBlock: { blocks: ["SongLyricsBlock"] }, // also the /lyrics/[slug] code fallback; the block is filled from the `lyric` datasource on a /lyrics/:slug template
+  LyricsBlock: { blocks: ["SongLyricsBlock"] }, // also the /lyrics/[slug] code fallback; the block is filled from the `lyric` datasource on each song's page at /lyrics/<slug>
   LyricsList: { blocks: ["LyricsIndexBlock"] }, // also the /lyrics code fallback
   MerchCard: { blocks: ["MerchGridBlock"] },
   PlayerBar: { excluded: "Part of the site layout, so the player follows the visitor across pages." },

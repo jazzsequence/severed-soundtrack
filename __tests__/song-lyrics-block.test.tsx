@@ -21,7 +21,7 @@ describe("the Song lyrics block", () => {
     expect((config.components as Record<string, unknown>).SongLyricsBlock).toBe(songLyricsBlock);
   });
 
-  it("starts out bound to the lyric datasource, so dropping it on a /lyrics/:slug page just works", () => {
+  it("starts out bound to the lyric datasource, so dropping it on a song's page just works", () => {
     expect(songLyricsBlock.defaultProps).toEqual({
       title: "{{ lyric.title }}",
       voice: "{{ lyric.voice }}",
@@ -38,8 +38,8 @@ describe("the Song lyrics block", () => {
     expect(notes.options).toMatchObject({ heading: false, blockquote: false });
   });
 
-  it("fills in from a song through the datasource, the way a /lyrics/:slug template is", async () => {
-    const params: RemoteDatasourceFetcherParams = { searchParams: {}, urlParams: { slug: "green-carpet" }, savedPreviewParams: {}, fetchImpl: vi.fn() as unknown as typeof fetch };
+  it("fills in from a song through the datasource, the way a song's page is", async () => {
+    const params: RemoteDatasourceFetcherParams = { searchParams: { slug: "green-carpet" }, urlParams: {}, savedPreviewParams: {}, fetchImpl: vi.fn() as unknown as typeof fetch };
     const resolved = await resolveDataTemplates(page(songLyricsBlock.defaultProps), { lyric: await LYRIC_FETCHERS[0].fetch(params) });
     const out = renderToStaticMarkup(<Render config={config} data={resolved} />);
     expect(out).toContain("Green Carpet");
