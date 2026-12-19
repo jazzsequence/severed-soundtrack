@@ -2,7 +2,14 @@ import { AwsClient } from "aws4fetch";
 
 /**
  * Lists object keys in the audio bucket via the R2 S3 API (read-only token, server-side only).
- * Cached via fetch revalidation so uploads show up within a few minutes without a deploy.
+ * A page keeps the listing it rendered with for as long as the page is cached (a day, see `revalidate` in app/(site)). A new upload
+ * therefore shows on a page after that day, after a deploy, or when the page is republished from the P1 editor; P1 is not told about
+ * the bucket, so nothing refreshes a page for an upload.
+ *
+ * The `next: { revalidate }` option on the fetch below does not reach Next today: aws4fetch builds a new Request from the signed options and calls fetch with no init,
+ * which drops `next` (seen on a local build: the pages' window stayed a day). Do not make it take effect without meaning to: Next takes the
+ * smallest revalidate among a page's own and its fetches', so by that rule honouring it would pull every page that lists the bucket
+ * down to five minutes (not tried).
  * If credentials are missing or the call fails, no track is treated as available: the UI
  * shows "Audio unavailable" rather than a dead player.
  */

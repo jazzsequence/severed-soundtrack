@@ -8,10 +8,11 @@
 import { published } from "../../published-pages";
 
 /**
- * Backstop only: publishing calls revalidatePath for the affected routes, so
- * cached pages normally refresh the moment their content changes. This bounds
- * how long an edit made outside that path (a direct API write, a restored
- * branch) can stay stale.
+ * Backstop only: publishing from the P1 editor calls revalidatePath for the
+ * published route, so a page edited that way refreshes at once. This bounds how
+ * long an edit made outside that path (the P1 MCP, a direct API write, a
+ * restored branch, an editor opened on a different origin than the one
+ * visitors use) can stay stale: a day.
  *
  * Must stay a literal here: Next.js statically analyzes segment-config exports,
  * so a value re-exported from the factory would go undetected.
