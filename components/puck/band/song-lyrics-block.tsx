@@ -64,7 +64,7 @@ function Notes({ notes }: { notes: ReactNode }) {
 type Props = { title?: string; voice?: string; album?: string; sections?: unknown; notes?: ReactNode; puck?: { isEditing?: boolean } };
 
 /**
- * One song's lyrics: the title, who sings it, a "moment in the game" note, and the lyrics themselves with their glosses.
+ * A song's lyrics page: the title, who sings it, a "moment in the game" note, and the lyrics themselves with their glosses.
  * Its defaults are the `lyric` datasource, so dropped onto a page at `/lyrics/:slug` it shows whichever song the address names.
  * The same block on a page at `/lyrics/<song>` shows that song with notes of its own.
  */
