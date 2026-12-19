@@ -112,7 +112,7 @@ describe("the /lyrics/<slug> route", () => {
     }
   });
 
-  it("is refreshed every five minutes, so a page published in P1 shows without a deploy", () => {
-    expect(revalidate).toBe(300);
+  it("is cached for a day, like every other page that reads P1", () => {
+    expect(revalidate).toBe(86400);
   });
 });
