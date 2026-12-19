@@ -120,8 +120,8 @@ Rules for this repository (see CLAUDE.md). Numbering continues from the section 
 ### Design system
 **Condition:** any file under `design-system/` is staged
 
-18. A Storybook story shows the change at the sizes it affects (for the hero: the phone, tablet and laptop frames).
-19. The commit message or PR description flags that the owner's Storybook approval is needed before merge. The reviewer's approval is not that.
+18. A Storybook story shows the change at the sizes it affects (for the hero: the phone, tablet and laptop frames). Exception: a change that alters no rendered output (CLAUDE.md, "A `design-system/` change that is not design work") needs no new story; instead a test shows the output for plain values is unchanged, and the reviewer confirms from the diff that only types, comments or structure-preserving refactors changed.
+19. The commit message or PR description flags that the owner's Storybook approval is needed before merge. The reviewer's approval is not that. Exception: for that kind of change it instead states that nothing changes visually and that the owner decided no design approval is needed, and the PR goes to `main` as a squash PR, not through `design`.
 
 ### Docs and accessibility
 **Condition:** a route, block, command, env var or workflow changed

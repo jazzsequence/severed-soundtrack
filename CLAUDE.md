@@ -212,6 +212,8 @@ Design work goes on `design-<topic>` branches into a protected `design` branch. 
 Only approved tokens/components are applied to the site via a PR from `design` to `main`. Dark theme only; the palette comes from
 `band.config.json` (see "Palette").
 
+**A `design-system/` change that is not design work.** The flow below is for changes a visitor can see: tokens, layout, type, states, copy defaults. A change that alters no rendered output needs no design branch and no Storybook approval: widening a text prop from `string` to `ReactNode` so the page editor can pass an editable element (the inline-editing work), a refactor, a comment, a type. It goes to `main` as an ordinary squash PR whose body says nothing changes visually and that the owner decided no design approval is needed (decided 2026-12-18, "there's no design difference to approve"), and it carries a test showing the output for plain values is unchanged. The reviewer checks that claim against the diff. Anything that might be visible, however slightly, goes through the flow.
+
 The flow, and why each step is the way it is:
 1. **Cut the branch from a freshly pulled `main`, never from `design`.** `design` can lag behind `main`; a branch cut from it carries that lag, and the later apply merge then has to reconcile two diverged histories (it once reverted newer text in `CLAUDE.md` and the coverage test).
 2. **Open the PR into `design`** with the Storybook preview link. The owner's merge of that PR is the design approval. Merge it with a **merge commit**, so `design` picks up `main`'s history along with the change.
