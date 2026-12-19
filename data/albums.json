@@ -68,7 +68,7 @@
         "number": 6,
         "slug": "two-bandaids",
         "title": "Two Bandaids",
-        "voice": "Occupational Health receptionist"
+        "voice": "Occupational Health"
       },
       {
         "number": 7,
@@ -92,7 +92,7 @@
         "number": 10,
         "slug": "elain",
         "title": "Elain",
-        "voice": "Elain"
+        "voice": "Elain Hart"
       },
       {
         "number": 11,
@@ -104,7 +104,7 @@
         "number": 12,
         "slug": "the-same-building",
         "title": "The Same Building",
-        "voice": "The building"
+        "voice": "Axiom"
       },
       {
         "number": 13,
@@ -116,13 +116,13 @@
         "number": 14,
         "slug": "no-goats-on-the-floor",
         "title": "No Goats on the Floor",
-        "voice": "Calvin"
+        "voice": "Calvin Rourke"
       },
       {
         "number": 15,
         "slug": "overtime",
         "title": "Overtime",
-        "voice": "Gordon + outie chorus"
+        "voice": "Gordon"
       },
       {
         "number": 16,
@@ -134,7 +134,7 @@
         "number": 17,
         "slug": "akumu-kun",
         "title": "Akumu-kun",
-        "voice": "Narrator + the boy (Japanese)"
+        "voice": "Narrator + Niku"
       },
       {
         "number": 18,
@@ -200,7 +200,7 @@
         "number": 28,
         "slug": "mou-ii-kai",
         "title": "もういいかい",
-        "voice": "Akumu + Niku's thoughts (Japanese)"
+        "voice": "Akumu + Niku"
       },
       {
         "number": 29,
@@ -218,7 +218,7 @@
         "number": 31,
         "slug": "founders-day",
         "title": "Founder's Day",
-        "voice": "The house's docent"
+        "voice": "Narrator"
       }
     ]
   }
