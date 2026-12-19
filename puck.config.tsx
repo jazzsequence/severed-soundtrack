@@ -18,6 +18,7 @@ import { articleBlock, buttonRowBlock, heroBlock, imageGalleryBlock, sectionHead
 import { imageTextBlock } from "./components/puck/band/image-text-block";
 import { merchGridBlock } from "./components/puck/band/merch-grid-block";
 import { pageHeadingBlock } from "./components/puck/band/page-heading-block";
+import { songLyricsBlock } from "./components/puck/band/song-lyrics-block";
 import { tourDatesBlock } from "./components/puck/band/tour-dates-block";
 import { band } from "./lib/band/config";
 
@@ -42,6 +43,7 @@ export const config = {
         "TrackListBlock",
         "AlbumSectionBlock",
         "LyricsIndexBlock",
+        "SongLyricsBlock",
       ],
     },
     data: {
@@ -84,6 +86,7 @@ export const config = {
     TrackListBlock: trackListBlock,
     AlbumSectionBlock: albumSectionBlock,
     LyricsIndexBlock: lyricsIndexBlock,
+    SongLyricsBlock: songLyricsBlock,
     PageHeadingBlock: pageHeadingBlock,
     ImageTextBlock: imageTextBlock,
     TourDatesBlock: tourDatesBlock,

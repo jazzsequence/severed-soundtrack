@@ -17,14 +17,14 @@ function pages(dir: string): string[] {
 // What reads P1 content (or the data its blocks need). A page that does is cached and refreshed on a schedule, so a page published in P1
 // reaches visitors even when nothing calls revalidatePath for it. Without a `revalidate` the page is prerendered once and, on Pantheon,
 // served from the edge for a year (measured: `s-maxage=31536000`) until the next deploy.
-const READS_P1 = /\b(getP1Page|getShows|getSiteData|loadPublishedPage)\(/;
+const READS_P1 = /\b(getP1Page|getShows|getSiteData|loadPublishedPage|loadLyricPage)\(/;
 
 describe("pages that read P1 content have a revalidation window", () => {
   const readers = pages(site).filter((file) => READS_P1.test(readFileSync(file, "utf-8")));
 
   it("finds the pages it is meant to cover", () => {
     const names = readers.map((f) => relative(site, f));
-    for (const expected of ["page.tsx", "albums/page.tsx", "lyrics/page.tsx", "press/page.tsx", "privacy/page.tsx", "tour/page.tsx", "about/page.tsx"]) {
+    for (const expected of ["page.tsx", "albums/page.tsx", "lyrics/page.tsx", "press/page.tsx", "privacy/page.tsx", "tour/page.tsx", "about/page.tsx", "lyrics/[slug]/page.tsx"]) {
       expect(names, expected).toContain(expected);
     }
   });
