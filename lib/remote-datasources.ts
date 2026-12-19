@@ -126,9 +126,9 @@ export const REMOTE_DATASOURCE_REGISTRY: RemoteDatasourceDefinition[] = [
     id: "lyric",
     label: "Song lyrics",
     description:
-      "A song from the repo's lyric files (`content/lyrics/<slug>.md`) plus its voice from the track list. For a route template at `/lyrics/:slug`; reads the repo, no network.",
+      "A song from the repo's lyric files (`content/lyrics/<slug>.md`) plus its voice from the track list. For the song page at `/lyrics/<slug>`; reads the repo, no network.",
     resolution:
-      "The slug is the route param `:slug` (a template at `/lyrics/:slug`; the editor's preview value for `slug` fills it while editing). If that is absent, the saved preview param `slug`, then `?slug=`. Only lowercase letters, digits and hyphens are accepted. An unknown or malformed slug, or the lyrics section being switched off, gives no data, so every binding is empty.",
+      "Which song: the page's saved preview song (`slug`), else `?slug=` in the address. A page with a saved preview song ignores a `?slug=` left in the editor's address bar. Only lowercase letters, digits and hyphens are accepted. An unknown or malformed slug, or the lyrics section being switched off, gives no data, so every binding is empty.",
     fields: [
       { path: "slug", description: "Song slug, as in the URL." },
       {

@@ -45,7 +45,7 @@ const lyricJsonLd = (lyric: Lyric) => (
   />
 );
 
-/** The published P1 page for this song when there is one (the `/lyrics/:slug` template or a page of its own), otherwise the code version. */
+/** The published P1 page for this song (the page at `/lyrics/<slug>`) when there is one, otherwise the code version. */
 export default async function LyricPage({ params }: Props) {
   const found = await loadLyricPage((await params).slug);
   if (!found) notFound();
