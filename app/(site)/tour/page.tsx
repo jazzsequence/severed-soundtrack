@@ -13,7 +13,7 @@ import { dateParts, mapPoints, showId } from "../../../lib/site/tour";
 import { P1Page } from "../../../components/site/p1-page";
 import { features } from "../../../lib/band/config";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await getP1Page("/tour");
