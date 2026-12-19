@@ -15,7 +15,7 @@ import { getP1Page } from "../../../../lib/site/p1-content";
 import { p1PageMetadata } from "../../../../lib/site/p1-metadata";
 
 type Props = { params: Promise<{ slug: string }> };
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const generateStaticParams = () => albums.map((a) => ({ slug: a.slug }));
 

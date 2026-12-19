@@ -60,7 +60,7 @@ describe("the /press/kit route", () => {
     expect(String(meta.description)).toMatch(/^Bios, quick facts, photos and artwork for /);
   });
 
-  it("is refreshed on the same five-minute window as the other P1 pages", () => {
-    expect(revalidate).toBe(300);
+  it("is refreshed on the same one-day window as the other P1 pages", () => {
+    expect(revalidate).toBe(86400);
   });
 });

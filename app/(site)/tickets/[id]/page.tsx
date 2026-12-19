@@ -13,7 +13,7 @@ import { pageMetadata } from "../../../../lib/site/seo";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 // Only the repo copy is prerendered; dates added in P1 are rendered on first request and then cached.
 export const generateStaticParams = () => (features.tour ? shows.map((s) => ({ id: s.id })) : []);

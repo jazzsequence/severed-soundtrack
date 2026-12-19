@@ -15,9 +15,10 @@ import { absoluteUrl, pageMetadata, SITE_NAME } from "../../../../lib/site/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// A P1 page for the song (the `/lyrics/:slug` template, or one written for this song) is read when the page is built, so a page
-// published in P1 reaches visitors within this window even when nothing revalidates the path. Must be a literal: Next reads it statically.
-export const revalidate = 300;
+// A P1 page for the song (one published at `/lyrics/<slug>`) is read when the page is built, and a song page is kept for up to a day
+// like every page that reads P1. Publishing that page from the P1 editor refreshes it sooner (the SDK calls revalidatePath for the
+// page's path); a change made any other way waits for this window. Must be a literal: Next reads it statically.
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return features.lyrics ? (await getLyrics()).map((l) => ({ slug: l.slug })) : [];

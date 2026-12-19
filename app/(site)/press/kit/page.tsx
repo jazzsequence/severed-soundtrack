@@ -6,7 +6,7 @@ import { band } from "../../../../lib/band/config";
 import { getP1Page } from "../../../../lib/site/p1-content";
 import { p1PageMetadata } from "../../../../lib/site/p1-metadata";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 // The press kit exists only in P1 (there is no repo copy), so this route is here for its metadata: the SDK's catch-all, which would
 // otherwise serve it, sets only a title, leaving the page without a canonical URL, og:url or og:image. The title and description
