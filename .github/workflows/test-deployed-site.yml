@@ -19,11 +19,18 @@ permissions:
   contents: read
   pull-requests: read # only to ask whether the PR is still open (last step)
 
+# Merges to main in quick succession queue Pantheon deploys to dev, so the check for an older commit can still be
+# waiting (and then time out and fail) when a newer push arrives. Only the newest run matters: cancel the rest.
+# A cancelled run is not a failure and sends no report.
+concurrency:
+  group: test-deployed-site-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deployed:
     name: Test deployed site
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
 
     steps:
       - name: Determine environment
@@ -81,6 +88,8 @@ jobs:
         with:
           pantheon-access-token: ${{ secrets.PANTHEON_MACHINE_TOKEN }}
           site-name: ${{ env.PANTHEON_SITE_NAME }}
+          # The action's default is 10 minutes, which a deploy queued behind other merges exceeds.
+          timeout-minutes: 30
 
       - name: Verify Pantheon site is accessible
         id: verify
