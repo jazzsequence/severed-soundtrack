@@ -5,7 +5,7 @@ The band itself (name, tagline, description, genre, footer line, social links, w
 
 ## In P1 (no code change needed)
 
-Sign in at `/p1` and edit these pages in the visual editor. Changes go live when published.
+Sign in at `/p1` and edit these pages in the visual editor. Changes go live when published. Pages are cached for up to a day: publishing from the editor refreshes that page at once, but only if you opened the editor on the same address visitors use; a change made any other way, such as through the P1 MCP, shows within a day. To refresh a page without changing it, open it in the editor and publish again.
 
 | Page | What you edit | Blocks |
 |---|---|---|
@@ -67,7 +67,7 @@ The block's title is the page's h1, so do not add a Page heading. The breadcrumb
    headings, because the title is the heading.
 3. Publish. That song uses this page instead of the template and every other song is unchanged. A song with no note shows no note box.
 
-Publishing is what makes either go live; until then the code version shows. A published change reaches visitors within a few minutes.
+Publishing is what makes either go live; until then the code version shows. Publishing a page for a single song from the editor, opened on the address visitors use, refreshes that song at once; a change made any other way, or to the template, shows within a day.
 
 ## In this repo
 
@@ -77,7 +77,7 @@ Everything below is a file. Edit, commit, and open a PR.
 |---|---|---|
 | Tour dates (fallback) | `data/tour.json` | One object per show: `id` (used in the ticket URL), `date` (YYYY-MM-DD), `city`, `venue`, `address`, optional `capacity`, `doors`, `price`, `status` (`on-sale` or `sold-out`), `lat`, `lon`. Sorted by date automatically. |
 | Albums and track lists | `data/albums.json` | Each track needs `number`, `slug` and `title`. An album with no `year` is treated as unreleased and is labelled that way. An album with an empty `tracks` list shows a "nothing here yet" message. |
-| Audio | Cloudflare R2 bucket | Upload `<album-slug>/<NN>-<track-slug>.m4a`. The site lists the bucket every 5 minutes, so a new file appears without a deploy. A track with no file shows "Audio unavailable". |
+| Audio | Cloudflare R2 bucket | Upload `<album-slug>/<NN>-<track-slug>.m4a`. The site reads the bucket's listing when it builds a page, but P1 is not told about an upload and a page keeps the listing it was built with, so a new file shows on a page after up to a day. To show it sooner, open `/listen` and `/albums/<album-slug>` in the editor and publish each again with no changes (also any other page with a Track list or Album section block; a page with no published version in P1 has nothing to republish, so for that one use a deploy or wait for the day). The other way is a deploy. A track with no file shows "Audio unavailable". |
 | Lyrics | `content/lyrics/<slug>.md` | Frontmatter: `title`, and optionally `album` (an album slug) and `track`. Each `### Label` line starts a section. A line in another language can carry a gloss after it, `(いたい) {itai | it hurts}` (romaji, then English); the line shown stays clean and the gloss is the component's to place beside it. A song with no `album` is listed under "More songs". |
 | Press article | `content/press/article.md` | Plain Markdown. |
 | Merch (fallback) | `data/merch.json` | `name`, `price`, `image`. |

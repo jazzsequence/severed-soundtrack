@@ -144,7 +144,8 @@ The registry sync skips Dependabot runs on purpose. The token expires after 90 d
 ## 6. Audio
 
 Tracks are `<album-slug>/<NN>-<track-slug>.m4a` in an R2 bucket served from a custom domain (`NEXT_PUBLIC_AUDIO_BASE_URL`). The
-site lists the bucket every five minutes, so a new file appears without a deploy; a track with no file shows "Audio unavailable".
+site reads the bucket's listing when it builds a page, but pages are cached for a day and P1 is not told about an upload, so a new file shows on a page
+after up to a day unless the page is refreshed: `CONTENT.md` (the Audio row) says how. A track with no file shows "Audio unavailable".
 Downloads go through `/api/download`, which adds the right headers. The `<audio>` element deliberately has no `crossOrigin`, so the
 bucket needs no CORS rules for playback. Audio is never committed to git.
 
