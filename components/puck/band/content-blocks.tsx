@@ -1,11 +1,11 @@
 import { sanitizeRichtextHtml } from "@pantheon-systems/puck-css/sanitize-richtext";
-import { micromark } from "micromark";
 import Markdown from "react-markdown";
 
 import { ButtonLink } from "../../../design-system/components/Button";
 import { Hero, type HeroAction } from "../../../design-system/components/Hero";
 import { LightboxImage } from "../../../design-system/components/LightboxImage";
 import { SectionHeading } from "../../../design-system/components/SectionHeading";
+import { moveLegacyMarkdown } from "../../../lib/legacy-markdown";
 import { articleRichtextField } from "../../../lib/rich-link-field";
 import { mediaUrl } from "../../../lib/site/media-url";
 
@@ -101,8 +101,7 @@ export const articleBlock = {
     body: articleRichtextField,
   },
   defaultProps: { kicker: "", body: "<h1>Title</h1><p>Write here.</p>" },
-  resolveData: ({ props }: { props: { body?: unknown; markdown?: string } }) =>
-    !props.body && props.markdown ? { props: { ...props, body: micromark(props.markdown), markdown: "" } } : { props },
+  resolveData: ({ props }: { props: Record<string, unknown> }) => ({ props: moveLegacyMarkdown("ArticleBlock", props) }),
   render: ({ kicker, body, markdown }: { kicker?: string; body?: React.ReactNode; markdown?: string }) => (
     <div className="mx-auto w-full max-w-3xl px-6 py-14">
       {kicker ? <p className="mb-2 font-kicker text-2xl text-accent">{kicker}</p> : null}

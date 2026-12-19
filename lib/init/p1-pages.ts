@@ -11,9 +11,8 @@
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { micromark } from "micromark";
-
 import type { Feature } from "../band/config";
+import { withoutLegacyMarkdown } from "../legacy-markdown";
 
 export type Block = { type: string; props: Record<string, unknown> };
 /** A page as content/p1-pages/*.json holds it. */
@@ -58,16 +57,14 @@ export type P1PageSpec = {
 };
 
 /**
- * The Article block's registered fields are `kicker` and the rich text `body`. The designed pages (content/p1-pages/*.json) and the press
- * article still hold Markdown in the legacy `markdown` prop, which the block renders but does not register, and P1's `create_page`
- * refuses a prop the registry does not have ("Unknown prop "markdown" on "ArticleBlock""). So the Markdown goes out as the HTML the block's
- * own `resolveData` would make from it (the same `micromark` call), unless the page already has a body.
+ * A block whose words used to be Markdown in one prop and are now rich text in another (`LEGACY_MARKDOWN`: the Article's `markdown`) has
+ * only the rich text prop registered, and P1's `create_page` refuses a prop the registry does not have ("Unknown prop "markdown" on
+ * "ArticleBlock""). The designed pages (content/p1-pages/*.json) and the press article still hold Markdown, so it goes out as the HTML
+ * the block's own `resolveData` would make from it (the same `micromark` call), unless the page already has words in the rich text prop.
  */
 function registeredProps(type: string, props: Record<string, unknown>): Record<string, unknown> {
   const { id: _id, ...rest } = props;
-  if (type !== "ArticleBlock" || typeof rest.markdown !== "string") return rest;
-  const { markdown, ...article } = rest;
-  return article.body ? article : { ...article, body: micromark(markdown) };
+  return withoutLegacyMarkdown(type, rest);
 }
 
 /** The blocks as `create_page` takes them: no ids (P1 assigns them) and only props the registry has. */
