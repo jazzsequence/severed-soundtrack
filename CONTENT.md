@@ -11,13 +11,13 @@ Sign in at `/p1` and edit these pages in the visual editor. Changes go live when
 |---|---|---|
 | `/` | The hero, the tour preview, the albums section | Hero, Tour preview, Section heading, Album grid |
 | `/tour` | Tour dates. Add, change or remove shows; each gets a ticket page automatically | Page heading, Tour dates |
-| `/listen` | The intro. The albums and their songs come from the catalog | Page heading, Album with tracks |
-| `/albums`, `/albums/<album>` | Headings and text around each album. Cover, year and songs come from the catalog | Album header, Track list, Album grid, Image gallery |
+| `/listen` | The intro. The albums and their songs come from the catalog, and so does the text under each album until you type your own over it on the page | Page heading, Album with tracks |
+| `/albums`, `/albums/<album>` | Headings and text around each album, typed on the page. Cover, year and songs come from the catalog, and so does the text under the album's title until you type your own over it there (clear it to go back; search results and link previews keep using the catalog's text) | Album header, Track list, Album grid, Image gallery |
 | `/lyrics` | The intro. The list comes from the lyrics files | Page heading, Lyrics index |
 | `/lyrics/<song>` | One template for every song, or a page for a single song with a note of its own above the lyrics (see "Song pages" below). The words stay in the lyrics files | Song lyrics |
 | `/press`, `/privacy` | The text, written right on the page (rich text: select text for the toolbar, which has Add link, Remove link and Clear formatting; typing `[words](https://…)` also makes a link). Pages made as Markdown keep rendering until text goes in the Article's Text field | Article |
 | `/press/kit` | The press kit: one-liner, bios, quick facts, the band, photos and the download link. It exists only in P1; turning `features.pressKit` off removes its sitemap and `llms.txt` entries and its footer link, not the page | Page heading, Image gallery (Columns 1 for the wide lead photo, 3 for the grid; Vertical alignment sets where shorter pictures sit in a row), Article |
-| `/about` | About text and photo (`/bio` redirects here) | Image and text |
+| `/about` | About text and photo (`/bio` redirects here). Click the label, title, text and button label right on the page and type; the text takes bold, italic, links and lists, no headings (the title is the heading). The photo, its description, its side, the title's heading level and the button's link are in the side panel (the button shows once its link is set there). A page made when the text was Markdown keeps rendering, and its words move into the Text field when it is opened in the editor | Image and text |
 | `/merch` | Merch items, prices and images | Page heading, Merch grid |
 
 **Catalog blocks** (Album grid, Album header, Track list, Album with tracks, Lyrics index, Tour preview) show data that lives
@@ -36,6 +36,7 @@ tour dates from `data/`, the press article from `content/press/article.md`, and 
 Notes:
 - **Tour dates:** each show has an optional **URL id**. Set it once and never change it, because ticket links use it. If left empty it is made from the city and date.
 - **Pictures uploaded to P1 media:** upload the original if you like. The site asks P1 for each picture at the width its slot needs (about twice the column), so a 4000 px photo is not sent to visitors at 4000 px. A URL you paste that already has `width=...` is left as you wrote it.
+- **Typing on the page:** in the editor, text blocks are edited where it will appear: click the words on the page and type (the side panel still has the same fields). An empty field shows grey placeholder words that visitors never see. Blocks edited this way: Hero, Page heading, Section heading, Buttons, Article, Image and text, Album header, Album with tracks and Track list (their titles, labels, intro text and button labels). Links, pictures, the tour and merch lists and the song lyrics are in the side panel; CLAUDE.md ("Text is edited on the canvas") has the details.
 - **Always one h1:** every page needs exactly one. Use a Page heading block, or set an Image and text block's title to h1.
 - **Fallback:** if P1 is unreachable, or a page is not published, every page above falls back to the code version in this repo (`data/tour.json`, `data/merch.json` and the page files under `app/(site)/`). Keep those roughly current.
 - **Workstreams:** work on a P1 workstream and merge to main to publish.

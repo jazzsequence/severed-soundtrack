@@ -2,7 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { articleBlock } from "../components/puck/band/content-blocks";
-import { addLink, articleRichtextField, clearFormatting, convertMarkdownLink, removeLink, type EditorLike } from "../lib/rich-link-field";
+import {
+  aboutTextRichtextField,
+  addLink,
+  articleRichtextField,
+  clearFormatting,
+  convertMarkdownLink,
+  createProseRichtextField,
+  notesRichtextField,
+  removeLink,
+  type EditorLike,
+} from "../lib/rich-link-field";
 import { safeHref } from "../lib/safe-link";
 
 // These drive the toolbar's actions with a stand-in editor that records what it is asked to do. The toolbar itself only really
@@ -77,6 +87,31 @@ describe("the Article's rich text field", () => {
     expect(articleRichtextField.renderMenu).toBeTypeOf("function");
     expect(articleRichtextField.renderInlineMenu).toBeTypeOf("function");
     expect((articleBlock.fields as Record<string, unknown>).body).toBe(articleRichtextField);
+  });
+});
+
+describe("the prose rich text field (the About text, a song's note)", () => {
+  const field = createProseRichtextField("Text", 240);
+
+  it("is edited on the page, takes the label and height it is given, and has link buttons", () => {
+    expect(field).toMatchObject({ type: "richtext", label: "Text", initialHeight: 240, contentEditable: true });
+    expect(field.renderMenu).toBeTypeOf("function");
+    expect(field.renderInlineMenu).toBeTypeOf("function");
+    expect(field.options).toMatchObject({ link: { openOnClick: false } });
+  });
+
+  it("makes no heading, quote or code, so the page keeps the one h1 its title gives it", () => {
+    expect(field.options).toMatchObject({ heading: false, blockquote: false, codeBlock: false, code: false, horizontalRule: false });
+  });
+
+  it("has the About text's field ready as a constant, because a block cannot call the factory from this client module", () => {
+    expect(aboutTextRichtextField).toMatchObject({ type: "richtext", label: "Text", initialHeight: 240, contentEditable: true });
+    expect(aboutTextRichtextField.options).toEqual(field.options);
+  });
+
+  it("is the same field the song note uses, under that block's label", () => {
+    expect(notesRichtextField).toMatchObject({ label: "Moment in the game", initialHeight: 160 });
+    expect(notesRichtextField.options).toEqual(field.options);
   });
 });
 

@@ -1,8 +1,9 @@
 import { sanitizeRichtextHtml } from "@pantheon-systems/puck-css/sanitize-richtext";
-import { isValidElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { LyricsBlock, type LineNote, type LyricSection } from "../../../design-system/components/LyricsBlock";
 import { notesRichtextField } from "../../../lib/rich-link-field";
+import { richtextIsBlank } from "../../../lib/richtext-html";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -27,25 +28,6 @@ export function toSections(value: unknown): LyricSection[] {
     const glosses = Array.isArray(notes) ? notes.map(toNote) : [];
     return [{ label: text(label), lines: lines.map(text), ...(glosses.some(Boolean) ? { notes: glosses } : {}) }];
   });
-}
-
-/**
- * The HTML behind a rich text value, wherever Puck has put it: the stored string itself, or the `content` of the renderer
- * element Puck builds from it on the public page (wrapped in Suspense, hence the walk down through `children`).
- * Undefined when it is something else, such as a tiptap document, which cannot be judged here and is treated as present.
- */
-function richtextHtml(node: ReactNode): string | undefined {
-  if (typeof node === "string") return node;
-  if (!isValidElement(node)) return undefined;
-  const { content, children } = node.props as { content?: unknown; children?: ReactNode };
-  return typeof content === "string" ? content : richtextHtml(children);
-}
-
-/** No node, or one whose HTML has no text in it (an editor that was cleared leaves `<p></p>`). */
-export function notesAreBlank(notes: ReactNode): boolean {
-  if (notes === null || notes === undefined || notes === false) return true;
-  const html = richtextHtml(notes);
-  return html !== undefined && html.replace(/<[^>]*>|&nbsp;|&#160;|\s/g, "") === "";
 }
 
 /**
@@ -92,7 +74,7 @@ export const songLyricsBlock = {
         album={text(album) || undefined}
         sections={toSections(sections)}
         // In the editor the empty field stays on the page: it is what the writer clicks to type in.
-        notes={puck?.isEditing || !notesAreBlank(notes) ? <Notes notes={notes} /> : undefined}
+        notes={puck?.isEditing || !richtextIsBlank(notes) ? <Notes notes={notes} /> : undefined}
       />
     </div>
   ),

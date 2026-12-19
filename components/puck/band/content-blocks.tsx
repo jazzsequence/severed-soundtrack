@@ -1,22 +1,25 @@
 import { sanitizeRichtextHtml } from "@pantheon-systems/puck-css/sanitize-richtext";
-import { micromark } from "micromark";
+import type { ReactNode } from "react";
 import Markdown from "react-markdown";
 
 import { ButtonLink } from "../../../design-system/components/Button";
 import { Hero, type HeroAction } from "../../../design-system/components/Hero";
 import { LightboxImage } from "../../../design-system/components/LightboxImage";
 import { SectionHeading } from "../../../design-system/components/SectionHeading";
+import { inlineText, inlineTextarea, withLineBreaks } from "../../../lib/inline-text";
+import { moveLegacyMarkdown } from "../../../lib/legacy-markdown";
 import { articleRichtextField } from "../../../lib/rich-link-field";
 import { mediaUrl } from "../../../lib/site/media-url";
 
-type ActionItem = { label?: string; href?: string; style?: "primary" | "outline" };
+/** `label` is a string on the public page and the editable element while editing (see `lib/inline-text.ts`). */
+type ActionItem = { label?: ReactNode; href?: string; style?: "primary" | "outline" };
 
 const actionFields = {
   actions: {
     type: "array" as const,
     label: "Buttons",
     arrayFields: {
-      label: { type: "text" as const, label: "Label" },
+      label: inlineText("Label", "Button label"),
       href: { type: "text" as const, label: "Link (e.g. /tour)" },
       style: {
         type: "radio" as const,
@@ -28,7 +31,7 @@ const actionFields = {
       },
     },
     defaultItemProps: { label: "Button", href: "/", style: "primary" },
-    getItemSummary: (i: ActionItem) => i.label || "Button",
+    getItemSummary: (i: { label?: string }) => i.label || "Button",
   },
 };
 
@@ -40,9 +43,9 @@ export const heroBlock = {
   label: "Hero",
   fields: {
     imageUrl: { type: "text" as const, label: "Photo URL" },
-    kicker: { type: "text" as const, label: "Small label above the title" },
-    title: { type: "text" as const, label: "Title (this is the page's h1)" },
-    blurb: { type: "textarea" as const, label: "Text under the title" },
+    kicker: inlineText("Small label above the title", "Small label"),
+    title: inlineText("Title (this is the page's h1)", "Title"),
+    blurb: inlineTextarea("Text under the title", "Text under the title"),
     ...actionFields,
   },
   defaultProps: {
@@ -55,8 +58,8 @@ export const heroBlock = {
       { label: "Listen", href: "/listen", style: "outline" },
     ],
   },
-  render: ({ imageUrl, kicker, title, blurb, actions }: { imageUrl?: string; kicker?: string; title?: string; blurb?: string; actions?: ActionItem[] }) => (
-    <Hero image={mediaUrl(imageUrl, 1920)} kicker={kicker ?? ""} title={title ?? ""} blurb={blurb ?? ""} actions={toActions(actions)} />
+  render: ({ imageUrl, kicker, title, blurb, actions }: { imageUrl?: string; kicker?: ReactNode; title?: ReactNode; blurb?: ReactNode; actions?: ActionItem[] }) => (
+    <Hero image={mediaUrl(imageUrl, 1920)} kicker={kicker ?? ""} title={title ?? ""} blurb={withLineBreaks(blurb ?? "")} actions={toActions(actions)} />
   ),
 };
 
@@ -64,11 +67,11 @@ export const heroBlock = {
 export const sectionHeadingBlock = {
   label: "Section heading",
   fields: {
-    kicker: { type: "text" as const, label: "Small label above the title" },
-    title: { type: "text" as const, label: "Title" },
+    kicker: inlineText("Small label above the title", "Small label"),
+    title: inlineText("Title", "Section title"),
   },
   defaultProps: { kicker: "", title: "Section" },
-  render: ({ kicker, title }: { kicker?: string; title?: string }) => (
+  render: ({ kicker, title }: { kicker?: ReactNode; title?: ReactNode }) => (
     <div className="mx-auto w-full max-w-6xl px-6 pt-10">
       <SectionHeading kicker={kicker || undefined}>{title || "Section"}</SectionHeading>
     </div>
@@ -97,13 +100,12 @@ function ArticleBody({ body }: { body: React.ReactNode }) {
 export const articleBlock = {
   label: "Article",
   fields: {
-    kicker: { type: "text" as const, label: "Small label above the text (optional)" },
+    kicker: inlineText("Small label above the text (optional)", "Small label"),
     body: articleRichtextField,
   },
   defaultProps: { kicker: "", body: "<h1>Title</h1><p>Write here.</p>" },
-  resolveData: ({ props }: { props: { body?: unknown; markdown?: string } }) =>
-    !props.body && props.markdown ? { props: { ...props, body: micromark(props.markdown), markdown: "" } } : { props },
-  render: ({ kicker, body, markdown }: { kicker?: string; body?: React.ReactNode; markdown?: string }) => (
+  resolveData: ({ props }: { props: Record<string, unknown> }) => ({ props: moveLegacyMarkdown("ArticleBlock", props) }),
+  render: ({ kicker, body, markdown }: { kicker?: ReactNode; body?: ReactNode; markdown?: string }) => (
     <div className="mx-auto w-full max-w-3xl px-6 py-14">
       {kicker ? <p className="mb-2 font-kicker text-2xl text-accent">{kicker}</p> : null}
       <article className="prose prose-invert max-w-none prose-headings:font-display prose-headings:font-extrabold prose-headings:uppercase prose-headings:tracking-[-0.03em] prose-h1:text-4xl prose-h2:text-2xl prose-h2:text-text prose-p:text-muted prose-strong:text-text prose-a:text-accent-3">
@@ -182,8 +184,8 @@ export const buttonRowBlock = {
   defaultProps: { actions: [{ label: "Tour dates", href: "/tour", style: "primary" }] },
   render: ({ actions }: { actions?: ActionItem[] }) => (
     <div className="mx-auto flex w-full max-w-6xl flex-wrap gap-3 px-6 py-6">
-      {toActions(actions).map((a) => (
-        <ButtonLink key={`${a.label}-${a.href}`} href={a.href} variant={a.variant ?? "primary"}>
+      {toActions(actions).map((a, i) => (
+        <ButtonLink key={`${i}-${a.href}`} href={a.href} variant={a.variant ?? "primary"}>
           {a.label}
         </ButtonLink>
       ))}

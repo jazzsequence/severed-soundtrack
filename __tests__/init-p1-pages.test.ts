@@ -88,10 +88,12 @@ describe("buildP1Pages", () => {
 
   it("builds the About page from the text it is given, and says when it only has the description", () => {
     const withBio = byPath(buildP1Pages(input({ bio: "Two people, one van." })))["/about"];
-    expect(withBio.components[0].props).toMatchObject({ body: "Two people, one van.", title: "Cinder & Vale", titleLevel: "h1" });
+    expect(withBio.components[0].props).toMatchObject({ text: "<p>Two people, one van.</p>", title: "Cinder & Vale", titleLevel: "h1" });
+    // The block's registered prop is the rich text `text`; the old Markdown `body` is not a field, and create_page refuses it.
+    expect(withBio.components[0].props).not.toHaveProperty("body");
     expect(withBio.notes).toEqual([]);
     const without = byPath(buildP1Pages(input()))["/about"];
-    expect(without.components[0].props.body).toBe("A duo.");
+    expect(without.components[0].props.text).toBe("<p>A duo.</p>");
     expect(without.notes[0]).toMatch(/only the band description/);
   });
 
@@ -101,7 +103,7 @@ describe("buildP1Pages", () => {
 
   it("puts the About image and its description on the About page, and nowhere else", () => {
     const pages = buildP1Pages(input({ bio: "Text.", image: { src: "/images/poster.jpg", alt: "A poster of two people by a van." } }));
-    expect(byPath(pages)["/about"].components[0].props).toMatchObject({ imageUrl: "/images/poster.jpg", imageAlt: "A poster of two people by a van.", body: "Text." });
+    expect(byPath(pages)["/about"].components[0].props).toMatchObject({ imageUrl: "/images/poster.jpg", imageAlt: "A poster of two people by a van.", text: "<p>Text.</p>" });
     expect(byPath(pages)["/about"].notes).toEqual([]);
     expect(JSON.stringify(pages.filter((p) => p.path !== "/about"))).not.toContain("poster.jpg");
   });
