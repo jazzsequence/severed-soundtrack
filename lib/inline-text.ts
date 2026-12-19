@@ -1,3 +1,5 @@
+import { cloneElement, createElement, isValidElement, type ReactElement, type ReactNode } from "react";
+
 /**
  * Text typed right on the page in the editor, for short copy: a title, a label above it, a line of text, a button's words.
  *
@@ -21,3 +23,31 @@ export const inlineTextarea = (label: string, placeholder: string) => ({ type: "
 
 /** The words of a prop that is a string on the public page and an editable element in the editor ("" for the element). */
 export const plainText = (value: unknown): string => (typeof value === "string" ? value : "");
+
+/**
+ * A prop that shows words from elsewhere (the catalog) when it is blank. Blank means no words, so a typed space does not hide them.
+ *  - On the public page the prop is the string: it is returned, or `fallback` when it has no words.
+ *  - In the editor it is the editable element. While it has no words it shows `fallback` as its placeholder, so the page shows what
+ *    a visitor sees, in the placeholder's look, and a click types over it; clearing it again goes back to the fallback. The words
+ *    of the element are its `value` prop (what Puck's `InlineTextField` is given), so a Puck change to that is a placeholder that
+ *    reads as the field's own and nothing worse.
+ * Nothing is written to the page's data for the fallback: a page keeps following the catalog until someone types over it.
+ */
+export function textOrFallback(value: ReactNode, fallback: string): ReactNode {
+  if (typeof value === "string") return value.trim() === "" ? fallback : value;
+  if (!isValidElement(value)) return fallback;
+  const typed = (value.props as { value?: unknown }).value;
+  if (typeof typed === "string" && typed.trim() !== "") return value;
+  return cloneElement(value as ReactElement<{ placeholder?: string }>, { placeholder: fallback });
+}
+
+/**
+ * The words of an `inlineTextarea` with the line breaks typed into them kept. A browser shows a newline in text as a space, while the
+ * editor shows it as a break, so a break typed on the page would vanish on the public one. Wrapped only when there is something to
+ * keep (the editor's element, or a string with a break in it), so the markup of every page without a break stays as it was.
+ */
+export function withLineBreaks(value: ReactNode): ReactNode {
+  const wrap = () => createElement("span", { className: "whitespace-pre-line" }, value);
+  if (typeof value === "string") return value.includes("\n") ? wrap() : value;
+  return isValidElement(value) ? wrap() : value;
+}
